@@ -10,6 +10,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#7c5cc4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 <style>
 :root{
@@ -212,6 +215,94 @@ body.guest #lnkBox{display:none!important}
 .attrow button.onN{background:var(--red);color:#fff}
 .hwt{font:inherit;padding:.4em .6em;border:1px solid var(--line);border-radius:.55em;background:#fff;color:var(--ink);min-width:14em;flex:1}
 .attrep td.dates{white-space:normal;text-align:start;font-size:.85em;color:var(--muted)}
+
+/* ================= تحسينات التصميم ================= */
+:root{
+  --purple-l:#9a80dc;
+  --shadow-sm:0 1px 2px rgba(46,38,64,.05),0 2px 8px rgba(46,38,64,.06);
+  --shadow-md:0 6px 18px rgba(91,63,160,.16);
+  --shadow-lg:0 24px 60px rgba(46,38,64,.28);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+body{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5;
+  background:radial-gradient(120% 60% at 100% 0,rgba(124,92,196,.07),transparent 60%),var(--beige)}
+h1,h2,h3,.cal{font-family:"beIN Black","beIN-Black","bein black","Baloo Bhaijaan 2","IBM Plex Sans Arabic",sans-serif}
+.card .nm,.pickName,.ring .time,#cele .t,#timeup .t,.step .who,.gcard .gh b,.dayl{font-family:"Baloo Bhaijaan 2",Calibri,"Segoe UI",sans-serif}
+
+/* الأزرار والتركيز */
+button{transition:transform .1s var(--ease),background-color .2s,box-shadow .2s,color .2s,filter .2s}
+button:hover:not(:disabled){filter:brightness(1.05)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{box-shadow:0 2px 8px rgba(124,92,196,.32)}
+button.green{box-shadow:0 2px 8px rgba(79,154,108,.32)}
+:focus-visible{outline:3px solid rgba(124,92,196,.55);outline-offset:2px}
+header :focus-visible{outline-color:#fff}
+
+/* الشريط العلوي */
+header{background:linear-gradient(135deg,var(--purple) 0%,var(--purple-d) 100%);box-shadow:0 2px 12px rgba(91,63,160,.28);position:relative;z-index:5;padding:.5em .8em .6em;row-gap:.45em}
+header h1{letter-spacing:-.01em;text-shadow:0 1px 2px rgba(0,0,0,.15)}
+header select{border-radius:.6em;font-weight:600;padding:.3em .6em;cursor:pointer}
+.tabs{gap:.35em}
+.tabs button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);border-radius:.8em;padding:.4em .2em .35em;gap:.15em}
+.tabs button:hover{background:rgba(255,255,255,.22)}
+.tabs button.on{background:#fff;border-color:#fff;color:var(--purple-d);box-shadow:0 4px 12px rgba(46,38,64,.22)}
+.hbtn{border:1px solid rgba(255,255,255,.18);border-radius:.7em;min-width:2.5em;min-height:2.3em}
+.badge{box-shadow:0 2px 6px rgba(0,0,0,.15)}
+
+/* البطاقات */
+.grid{gap:.65em}
+.card{border:1.5px solid var(--line);border-radius:1em;box-shadow:var(--shadow-sm);padding:.7em .5em .6em}
+.card:hover{transform:translateY(-2px);border-color:var(--purple-l);box-shadow:var(--shadow-md)}
+.card:active{transform:scale(.97)}
+.card.attm:hover{transform:none}
+.card .minus{width:1.9em;height:1.9em;opacity:.6}
+.card .minus:hover{opacity:1;background:#fbe6e4;color:var(--red)}
+.gcard,.rkc,.unas,.attrow,.rest div,.logl div,.tblwrap{box-shadow:var(--shadow-sm)}
+.gcard{border-width:1.5px;border-radius:1em}
+.gcard:not(.hl):hover{box-shadow:var(--shadow-md)}
+.chip{transition:border-color .2s,background-color .2s}
+.chip:hover{background:#fff}
+
+/* الحالات الفارغة */
+.empty .big{width:2.2em;height:2.2em;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--lav);box-shadow:inset 0 0 0 6px rgba(255,255,255,.6)}
+
+/* الغياب والقوائم */
+.attlist{grid-template-columns:repeat(auto-fill,minmax(min(100%,19em),1fr));gap:.5em}
+.attrow{border-width:1.5px;border-radius:.85em;padding:.45em .6em}
+.attrow .nm{min-width:0}
+.attrow button{white-space:nowrap;display:inline-flex;align-items:center;gap:.25em;border-radius:.6em}
+.attsum span{box-shadow:var(--shadow-sm)}
+.seg{box-shadow:inset 0 1px 2px rgba(46,38,64,.06)}
+.seg button.on{box-shadow:0 2px 6px rgba(124,92,196,.3)}
+
+/* الجداول */
+table.prog tbody tr:hover td{background:#faf8fd}
+
+/* النوافذ المنبثقة */
+#mg,#bk,#gmv,#ask{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal{border-radius:1.2em;padding:1.2em;box-shadow:var(--shadow-lg)}
+.ov.show .modal{animation:zoom .25s var(--ease)}
+.modal input,.modal textarea,.modal select,.hwt,.gin,.attbar input[type=date]{transition:border-color .2s,box-shadow .2s}
+.modal input:focus,.modal textarea:focus,.modal select:focus,.hwt:focus,.gin:focus,.attbar input[type=date]:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(124,92,196,.2)}
+#toast{box-shadow:0 8px 24px rgba(46,38,64,.3);padding:.6em 1.2em}
+
+/* الجوال: تبويبات قابلة للتمرير بدل تكدّسها */
+@media (max-width:640px){
+  header{padding:.45em .6em .5em}
+  .tabs{scroll-snap-type:x proximity;padding-bottom:.1em;margin-inline:-.6em;padding-inline:.6em;
+    -webkit-mask-image:linear-gradient(to right,transparent 0,#000 1.6em);mask-image:linear-gradient(to right,transparent 0,#000 1.6em)}
+  .tabs button{flex:0 0 auto;min-width:4.6em;padding:.45em .55em .4em;font-size:12px;scroll-snap-align:start}
+  .grid{gap:.5em}
+}
+/* لمس أسهل على الأجهزة اللوحية والجوال */
+@media (pointer:coarse){
+  .toolbar button,.row button,.gtop button,.attbar button,.seg button,.modal .acts button,.hbtn{min-height:44px}
+  .card .minus{width:2.2em;height:2.2em}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .card:hover{transform:none}
+}
 </style>
 </head>
 <body>
@@ -2281,6 +2372,12 @@ $("lnkAuto").onchange = function(){ lset(AK, this.checked ? "1" : ""); if(this.c
 $("lnkImp").onclick = function(){ if(!lget(TK)) $("lnkSave").onclick(); if(!lget(TK)){ lnkMsg("أدخلي مفتاح الربط أولًا."); return; } importRoster(); };
 $("lnkStars").onclick = function(){ if($("lnkTok").value.trim() !== lget(TK)) $("lnkSave").onclick(); if(!lget(TK)){ lnkMsg("أدخلي مفتاح الربط أولًا."); return; } importStars(); };
 $("lnkSync").onclick = function(){ if($("lnkTok").value.trim() !== lget(TK)) $("lnkSave").onclick(); doSync(true); };
+})();
+</script>
+<script>
+/* إبقاء التبويب النشط ظاهرًا عند تمرير شريط التبويبات على الجوال */
+(function(){ var t = document.querySelector(".tabs"); if(!t) return;
+  t.addEventListener("click", function(e){ var b = e.target.closest("button"); if(b && t.scrollWidth > t.clientWidth) b.scrollIntoView({inline:"nearest", block:"nearest", behavior:"smooth"}); });
 })();
 </script>
 </body>
