@@ -573,6 +573,39 @@ function lvCopyDlg(items){
     o.remove();
   };
 }
+/* ---------- أسئلة دروس جاهزة (ملفات lessons/ في الموقع نفسه) ---------- */
+function lvImportDlg(){
+  var o = document.createElement("div"); o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center";
+  o.innerHTML = '<div style="background:#fff;border-radius:1em;padding:1em 1.2em;max-width:92%;min-width:18em;max-height:85%;overflow:auto;color:#2b2540"><b>📥 أسئلة درس جاهزة</b><div class="muted" style="margin:.3em 0 .6em">تُضاف أسئلة الدرس إلى قائمة: ' + esc(cls().name) + '</div><div id="impL">⏳ جارٍ التحميل…</div><div style="margin-top:.8em"><button id="impX">إغلاق</button></div></div>';
+  document.body.appendChild(o);
+  o.querySelector("#impX").onclick = function(){ o.remove(); };
+  fetch("lessons/index.json?cb=" + Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(list){
+    var el = o.querySelector("#impL");
+    if(!list.length){ el.textContent = "لا توجد دروس جاهزة بعد."; return; }
+    el.innerHTML = list.map(function(x, i){ return '<div class="attrow" style="align-items:center"><div class="nm">' + esc(x.title) + ' <small class="muted">(' + esc(x.grade || "") + ' • ' + (x.count || "") + ' سؤالًا)</small></div><button class="primary" data-imp="' + i + '">إضافة</button></div>'; }).join("");
+    var bs = el.querySelectorAll("[data-imp]");
+    for(var k = 0; k < bs.length; k++) bs[k].onclick = function(){
+      var x = list[+this.getAttribute("data-imp")], btn = this;
+      var dup = lv.queue.some(function(it){ return it.lesson === x.id; });
+      if(dup && !confirm("أسئلة هذا الدرس موجودة في القائمة. إضافتها مرة أخرى؟")) return;
+      btn.disabled = true; btn.textContent = "⏳";
+      lvImportLesson(x.file, x.id, function(n){ o.remove(); toast("أُضيف " + n + " سؤالًا للقائمة ✅"); renderLive(); }, function(){ btn.disabled = false; btn.textContent = "إضافة"; toast("تعذّر تحميل أسئلة الدرس"); });
+    };
+  }).catch(function(){ o.querySelector("#impL").textContent = "تعذّر تحميل قائمة الدروس. تأكدي من الاتصال."; });
+}
+function lvImportLesson(file, id, done, fail){
+  fetch(file + "?cb=" + Date.now()).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){
+    var items = d.items || [], out = new Array(items.length), left = items.length;
+    if(!left){ done(0); return; }
+    var fin = function(){ if(--left) return; out.forEach(function(it){ lv.queue.push(it); }); lvSaveQ(); done(out.length); };
+    items.forEach(function(it, i){
+      var rec = {k: it.k || "mcq", p: it.p || "", o: (it.o || ["", "", "", ""]).concat(["", "", "", ""]).slice(0, 4), c: +it.c || 0, img: "", tag: it.tag || "", fast: +it.fast || 0, sent: false, lesson: id};
+      out[i] = rec;
+      if(!it.img){ fin(); return; }
+      fetch(it.img).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ var fr = new FileReader(); fr.onload = function(){ rec.img = fr.result; fin(); }; fr.onerror = fin; fr.readAsDataURL(b); }).catch(function(){ fin(); });
+    });
+  }).catch(fail);
+}
 function lvQSync(){ if(state && typeof lv !== "undefined" && lv && lv.qFor !== state.current){ lv.qFor = state.current; lv.queue = lvLoadQ(); lv.editIdx = null; } }
 function lvSaveQ(){ try{ localStorage.setItem(LQK + "-" + (lv.qFor || state.current), JSON.stringify(lv.queue)); }catch(e){ toast("تعذّر حفظ القائمة على الجهاز (الصور كبيرة). القائمة تعمل حتى إغلاق مُلهِم."); }  save(); }
 // يتحقق من المسودة ويبني جسم الطلب. يرجع {err} أو {body, q}
@@ -888,7 +921,7 @@ function renderLive(){
       '<div class="muted">تجيب الطالبة باسمها الكامل، أو تجيب مجموعة كاملة باسم المجموعة (مثل «المجموعة الزرقاء») فتُمنح النجمة لكل أعضائها حسب توزيع المجموعات في تبويب 👥.'+(d.k==="open" ? " في العصف الذهني يمكن لكل طالبة إرسال حتى 3 أفكار." : d.k==="photo" ? " تصوّر الطالبة حلّها بجوالها وترسله (حتى صورتين)، وتظهر لكِ الصور هنا، ويمكنكِ تكبير أي صورة بالضغط عليها." : "")+'</div>';
   }
   if(lv.compose || !lv.code){
-    h += '<div style="margin-top:.8em"><b>📋 قائمة الأسئلة ('+lv.queue.length+')</b>'+(lv.queue.length ? ' <button id="lvQCp">📑 نسخ القائمة إلى فصل آخر</button> <button id="lvQClr" class="danger">مسح القائمة</button>' : '')+'</div>';
+    h += '<div style="margin-top:.8em"><b>📋 قائمة الأسئلة ('+lv.queue.length+')</b> <button id="lvImp">📥 أسئلة درس جاهزة</button>'+(lv.queue.length ? ' <button id="lvQCp">📑 نسخ القائمة إلى فصل آخر</button> <button id="lvQClr" class="danger">مسح القائمة</button>' : '')+'</div>';
     if(!lv.queue.length) h += '<div class="muted">أضيفي عدة أسئلة (من أي صيغة) ثم أرسليها بالتتابع بزر «السؤال التالي».</div>';
     lv.queue.forEach(function(it, i){
       h += '<div class="attrow'+(it.sent ? " y" : "")+'" style="align-items:center"><div class="nm">'+(i + 1)+'. '+LKI[it.k]+' '+esc((it.p || "(صورة)").slice(0, 60))+(it.img ? " 🖼️" : "")+(it.sent ? ' <small>(أُرسل)</small>' : '')+(lv.editIdx === i ? ' <small style="color:var(--pur,#7c5cc4)">✏️ قيد التعديل</small>' : '')+'</div><div style="display:flex;gap:.3em">'+
@@ -922,6 +955,7 @@ function renderLive(){
     lv.draft = lvBlank(d.k); toast("أُضيف للقائمة (" + lv.queue.length + ")"); renderLive();
   };
   if($("lvQCp")) $("lvQCp").onclick = function(){ lvCopyDlg(lv.queue); };
+  if($("lvImp")) $("lvImp").onclick = function(){ lvImportDlg(); };
   if($("lvEditX")) $("lvEditX").onclick = function(){ lv.editIdx = null; lv.draft = lvBlank(d.k); renderLive(); };
   if($("lvQClr")) $("lvQClr").onclick = function(){ if(confirm("مسح كل أسئلة القائمة؟")){ lv.editIdx = null; lv.queue = []; lvSaveQ(); renderLive(); } };
   if($("lvGoQ")) $("lvGoQ").onclick = function(){ var it = lvNext(); if(it) lvSendNow(it, it); };
