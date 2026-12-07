@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>القطع المتوسطة والارتفاعات في المثلث</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=STIX+Two+Text:ital,wght@0,500;1,500;1,700&display=swap">
+<style>
+:root{--pink:#D97757;--pink-d:#C15F3C;--pink-l:#FBEDE6;--teal:#6E8FB0;--teal-d:#3E5F80;--teal-l:#E6EDF4;--mint:#B4D7CD;--mint-l:#E4F1ED;--butter:#FFEEB3;--butter-l:#FFF8DC;--blue:#8EA8C3;
+--ink:#2B2622;--soft:#6B625B;--bg:#FAF9F5;--card:#FFFFFF;--line:#E8DDD3;--peach:#FFEEB3;--peach-d:#D97757;--peach-l:#FFF8DC;
+--ok:#2E8B57;--bad:#C0392B;--ar:'Tajawal',Tahoma,Arial,sans-serif;--mt:'STIX Two Text','Times New Roman',serif;
+--paper:#FFFFFF;--grid:#F0EBE4;--mag:#C15F3C;--org:#D97757;--org-s:#F4CDBB;--teal-s:#E7F2F1;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#F0EEE6;color:var(--ink);font-family:var(--ar)}
+button{font-family:var(--ar);cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--peach-d);outline-offset:2px}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:50% 50%;background:var(--bg);direction:rtl;overflow:hidden;box-shadow:0 10px 40px rgba(62,42,54,.18)}
+.top{position:absolute;inset:0 0 auto 0;height:84px;background:#D97757;border-bottom:8px solid var(--mint);display:flex;align-items:center;gap:14px;padding:0 28px;color:#FFFFFF;z-index:10}
+.lsn{background:#FFFBFC;color:var(--pink-d);font-weight:800;font-size:28px;border-radius:30px;padding:2px 20px;direction:ltr}
+.ttl{font-size:34px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{background:transparent;border:2px solid #F3C3AE;color:#FFFFFF;border-radius:14px;font-size:18px;font-weight:700;padding:8px 14px;white-space:nowrap}
+.tb:hover{background:#C15F3C}.tb.on{background:var(--peach);color:var(--ink);border-color:var(--peach)}
+.goals{position:absolute;top:84px;left:0;right:0;height:52px;background:var(--butter);border-bottom:2px solid #F2DC8F;display:flex;align-items:center;gap:14px;padding:0 28px;font-size:19px;z-index:9}
+.goals b{color:var(--pink-d);white-space:nowrap}
+.gl{padding:4px 14px;border-radius:20px;color:var(--soft);border:2px solid transparent;white-space:nowrap}
+.gl.on{background:#FFFCFD;border-color:var(--pink);color:var(--ink);font-weight:700}.gl.done{color:var(--teal-d)}
+.bot{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;align-items:center;gap:14px;padding:0 24px;background:#F0EEE6;border-top:2px solid var(--line);z-index:10}
+.nb{border:none;border-radius:16px;font-size:20px;font-weight:800;padding:10px 22px;background:var(--pink-d);color:#FFFBFC}
+.nb[disabled]{opacity:.35;cursor:default}
+.stations{flex:1;display:flex;gap:10px}
+.stn{flex:1;text-align:center;font-size:18px;font-weight:700;padding:7px 4px;border-radius:24px;background:var(--card);border:2px solid var(--line);color:var(--soft);white-space:nowrap}
+.stn.done{background:var(--mint-l);border-color:var(--mint);color:#3D7A6A}.stn.on{background:#D97757;border-color:#D97757;color:#FFFFFF}
+.where{font-size:16px;font-weight:700;color:var(--soft);white-space:nowrap}
+.cnt{font-size:17px;color:var(--soft);direction:ltr;min-width:64px;text-align:center;font-variant-numeric:tabular-nums}
+.slide{position:absolute;top:136px;bottom:76px;left:0;right:0;padding:22px 36px;display:none;overflow:auto}
+.slide.nogoal{top:84px}.slide.cur{display:block}
+.slide.cover{inset:0;padding:0;z-index:12}
+.row{display:flex;gap:28px;height:100%}.col{display:flex;flex-direction:column;gap:16px;min-width:0}.grow{flex:1;min-width:0}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px 24px}
+.card.def{background:var(--pink-l);border-color:var(--pink)}.card.ok{background:var(--mint-l);border-color:var(--mint)}
+.card.key{background:var(--teal-l);border-color:var(--blue)}.card.q{background:var(--pink-d);border-color:var(--pink-d);color:#FFFBFC}
+h2{margin:0;font-size:34px;color:var(--pink-d);text-wrap:balance}h3{margin:0 0 4px;font-size:27px;color:var(--pink-d)}
+.card.ok h3{color:#3D7A6A}.card.key h3{color:var(--teal-d)}
+p{margin:0;font-size:24px;line-height:1.65}.small{font-size:20px;color:var(--soft);line-height:1.6}
+.m,bdi{font-family:var(--mt);font-style:italic;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.badge{display:inline-block;font-size:20px;font-weight:800;color:#FFFBFC;border-radius:22px;padding:4px 18px}
+.b-chk{background:var(--teal)}.b-th{background:var(--peach);color:var(--ink)}.b-ex{background:#D97757;color:#FFFFFF}.b-tk{background:#B57A5A}
+.pill{display:inline-block;font-weight:800;border-radius:30px;padding:4px 16px;font-size:20px;background:var(--pink-d);color:#FFFFFF}.pill.t{background:var(--teal)}.pill.p{background:var(--peach);color:var(--ink)}
+.btn{border:2px solid var(--pink-d);background:var(--card);color:var(--pink-d);border-radius:14px;font-size:19px;font-weight:800;padding:8px 16px}
+.btn.solid{background:var(--pink-d);border-color:var(--pink-d);color:#FFFFFF}.btn.tl{border-color:var(--teal);color:var(--teal-d)}.btn.pe{background:var(--peach);border-color:var(--peach);color:var(--ink)}
+.rise{animation:rise .55s ease both;animation-delay:calc(var(--i,0)*110ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.1s ease forwards;animation-delay:calc(var(--i)*.45s)}
+.pop{opacity:0;animation:pp .5s ease forwards;animation-delay:calc(var(--i)*.45s)}
+@keyframes dr{to{stroke-dashoffset:0}}@keyframes pp{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}.draw{animation:none;stroke-dashoffset:0}.pop{animation:none;opacity:1}}
+.cv{position:absolute;inset:0;background:#D97757;color:#FFFFFF;display:flex;align-items:center;padding:0 80px;gap:50px}
+.cv .kick{font-size:24px;opacity:.85}.cv h1{font-size:76px;line-height:1.1;margin:10px 0}.cv .en{font-family:var(--mt);font-size:36px;opacity:.9;direction:ltr;text-align:right}
+.cv .rule{height:5px;width:420px;background:#FFFFFF;margin:26px 0 26px auto}
+.cvbtns{display:flex;gap:16px;justify-content:flex-start;flex-wrap:wrap}
+.cvb{border:none;border-radius:18px;font-size:26px;font-weight:800;padding:16px 30px}
+.cvb.a{background:#FFFFFF;color:#C15F3C}.cvb.b{background:transparent;color:#fff;border:3px solid #fff}
+.dua{position:absolute;left:110px;right:110px;bottom:30px;border:2px solid var(--peach-d);border-radius:22px;padding:12px 30px;font-size:21px;line-height:1.7;text-align:center;background:rgba(255,255,255,.12)}
+.cvtools{position:absolute;left:24px;top:20px;display:flex;gap:10px;z-index:3}
+.cvfigs{display:flex;gap:40px;flex:none}
+.cvf{margin:0;display:flex;flex-direction:column;align-items:center;gap:16px;width:330px}
+.disc{width:330px;height:330px;border-radius:50%;background:#FAF9F5;border:10px solid var(--butter);display:grid;place-items:center;box-shadow:0 18px 40px -20px rgba(120,50,25,.5)}
+.disc svg{width:270px;height:270px}
+.cvf figcaption{text-align:center;font-size:27px;font-weight:800;color:#fff;line-height:1.3}
+.cvf figcaption small{display:block;font-size:18px;font-weight:500;opacity:.92;margin-top:6px}
+.cv{overflow:hidden}
+.blob{position:absolute;border-radius:50%;opacity:.4;animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
+.blob.a{width:260px;height:260px;background:var(--butter);top:-70px;right:38%;animation-duration:13s}
+.blob.b{width:200px;height:200px;background:var(--mint);bottom:-60px;left:6%;animation-duration:16s;animation-delay:-4s}
+.blob.c{width:150px;height:150px;background:var(--blue);bottom:16%;right:30%;animation-duration:11s;animation-delay:-7s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,30px) scale(1.12)}100%{transform:translate(-30px,50px) scale(.94)}}
+.cvf .disc{position:relative;animation:float 5s ease-in-out infinite}
+.cvf+.cvf .disc{animation-delay:-2.5s}
+.cvf .disc::before{content:"";position:absolute;inset:-26px;border-radius:50%;border:4px dashed var(--butter);animation:spin 30s linear infinite}
+.cvf+.cvf .disc::before{border-color:var(--mint);animation-direction:reverse}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cvdot{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.7)}}
+.cv h1,.cv .kick,.cv .en,.cv .rule,.cvbtns{animation:rise .8s ease both}.cv .kick{animation-delay:.1s}.cv h1{animation-delay:.25s}.cv .en{animation-delay:.45s}.cv .rule{animation-delay:.6s}.cvbtns{animation-delay:.75s}
+@media (prefers-reduced-motion:reduce){.blob,.cvf .disc,.cvf .disc::before,.cvdot,.cv h1,.cv .kick,.cv .en,.cv .rule,.cvbtns{animation:none}}
+.vocab{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.voc{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px 18px}
+.voc b{display:block;font-size:24px;color:var(--pink-d)}.voc span{display:block;font-family:var(--mt);font-style:italic;font-size:20px;color:var(--soft);direction:ltr;text-align:right}
+.lab{background:var(--card);border:3px solid var(--line);border-radius:24px;overflow:hidden;width:760px;flex:none;display:flex;flex-direction:column}
+.lab svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.lab .hint{padding:8px 18px 0;color:var(--soft);font-size:18px}
+.lab .info{padding:10px 18px;border-top:2px solid var(--line);font-size:20px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;min-height:56px}
+.num{direction:ltr;unicode-bidi:isolate;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eq{color:var(--ok);font-weight:800}.h{cursor:grab}
+.thm{font-size:22px}.thm .n{font-weight:800}
+.qrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px 18px}
+.qrow label{flex:1;font-size:24px;line-height:1.6}
+.qn{display:inline-block;background:var(--pink-d);color:#fff;border-radius:12px;padding:0 12px;font-weight:800;font-size:21px;direction:ltr;margin-inline-end:6px}
+.qrow input{font:800 24px var(--mt);width:130px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);text-align:center;direction:ltr}
+.qrow.ok{border-color:var(--teal);background:var(--teal-l)}.qrow.no{border-color:var(--pink);background:var(--pink-l);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{font-size:19px;font-weight:700;flex-basis:100%}.fb:empty{display:none}
+.timer{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--teal);border-radius:24px;padding:4px 14px;background:var(--card);font-size:22px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
+.timer.end{border-color:var(--pink);background:var(--pink-l)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fig{background:#fff;border:3px solid var(--line);border-radius:20px;padding:10px;display:grid;place-items:center}
+.vid{position:relative;height:100%;aspect-ratio:9/16;border-radius:26px;overflow:hidden;border:8px solid var(--pink-d);background:#000;flex:none}
+.vid video{width:100%;height:100%;object-fit:contain;display:block}
+.vbig{position:absolute;top:14px;left:14px;z-index:3;background:rgba(43,38,34,.72);color:#fff;border:0;border-radius:14px;padding:10px 20px;font-size:24px;font-weight:800;font-family:inherit;cursor:pointer}
+.vid.big{position:fixed;inset:0;width:1600px;height:900px;aspect-ratio:auto;border:0;border-radius:0;z-index:60}
+.vid.big .vq{padding:70px 360px}.vid.big .vq .qt{font-size:30px}.vid.big .vq .opt{font-size:24px}
+.vq{position:absolute;inset:0;background:rgba(255,252,253,.97);padding:24px 18px;display:none;flex-direction:column;justify-content:center;gap:12px;overflow:auto}
+.vq.on{display:flex}.vq .qt{font-weight:800;font-size:23px;line-height:1.5}.vq .tagv{color:var(--pink);font-weight:800;font-size:18px}
+.vsteps{display:flex;flex-direction:column;gap:12px}
+.vs{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px 18px;font-size:22px;line-height:1.55}
+.vs .no{background:var(--pink-d);color:#fff;border-radius:20px;padding:2px 14px;font-weight:800;font-size:18px;white-space:nowrap;margin-top:3px}
+.vs.done{border-color:var(--teal);background:var(--teal-l)}.vs.done .no{background:var(--teal)}
+.opts{display:grid;grid-template-columns:1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 16px;font-size:21px;font-weight:800;color:var(--ink);text-align:right}
+.opt .lt{width:38px;height:38px;flex:none;border-radius:50%;background:var(--pink-d);color:#FFF;font-size:19px;line-height:38px;text-align:center}
+.opt.right{border-color:var(--teal);background:var(--teal-l)}.opt.right .lt{background:var(--teal)}
+.opt.wrong{border-color:var(--pink);background:var(--pink-l);animation:shake .35s}
+.why2{font-size:19px;color:var(--soft)}
+.exf{width:560px;flex:none;padding:8px}.exfig{width:100%;height:auto}
+.exl{opacity:0;transition:opacity .6s}.exl.on{opacity:1}
+.ex{flex:1;display:flex;flex-direction:column;gap:10px}
+.ex ol{margin:0;padding-inline-start:30px;display:flex;flex-direction:column;gap:8px}
+.ex li{display:none;font-size:24px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 14px}
+.ex li.on{display:list-item;animation:rise .4s ease both}.ex li:last-child.on{border-color:var(--teal);background:var(--teal-l);font-weight:800}
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.grp{background:var(--card);border-radius:22px;padding:12px 14px;border:3px solid var(--line);border-top:12px solid var(--c);display:flex;flex-direction:column;gap:8px}
+.grp h3{color:var(--c);font-size:24px;margin:0}
+.qr{background:#fff;border-radius:12px;padding:8px;display:grid;place-items:center;height:210px}
+.qr img,.qr canvas{width:190px!important;height:190px!important}
+.score{display:flex;justify-content:space-between;align-items:baseline}.score .big{font-size:46px;font-weight:800;color:var(--c);line-height:1}
+.rank{font-size:18px;color:var(--soft);font-weight:700}
+.bar{height:12px;border-radius:99px;background:var(--grid);overflow:hidden}.bar i{display:block;height:100%;background:var(--c);transition:width .5s}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.dots s{display:block;height:12px;border-radius:3px;background:var(--grid)}.dots s.y{background:var(--ok)}.dots s.n{background:var(--bad)}
+.status{font-size:18px;color:var(--soft)}
+.imgc{background:#fff;border:3px solid var(--line);border-radius:22px;padding:8px;display:grid;place-items:center}
+.imgc img{max-width:100%;max-height:610px;display:block;border-radius:12px;cursor:zoom-in}
+.pqf text{direction:ltr;unicode-bidi:plaintext}.qn{white-space:nowrap}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px;align-items:stretch}
+.pq{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:12px 16px;display:flex;flex-direction:column;gap:8px;transition:border-color .3s,background .3s}
+.pq.done{border-color:var(--teal)}
+.pqh{display:flex;gap:8px;align-items:flex-start}.pqh p{margin:0;font-size:22px;line-height:1.6;font-weight:700}
+.pqb{display:flex;flex-direction:column;gap:8px;flex:1}
+.pqf{width:100%;height:240px;background:#fff;border-radius:14px;border:2px solid var(--line)}
+.pq.wide .pqb{flex-direction:row;align-items:flex-start;gap:20px}.pq.wide .pqf{width:520px;height:400px;flex:none}.pq.wide .pqa{flex:1}
+.pqa{display:flex;flex-direction:column;gap:8px}
+.pp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-radius:14px;padding:4px 6px}
+.pp input{font:800 22px var(--mt);width:120px;padding:6px 8px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--ink);text-align:center;direction:ltr}
+.pp .fb{flex-basis:100%;font-size:19px;font-weight:700;line-height:1.6}.pp.ok .fb{color:var(--teal-d)}.pp.no .fb{color:var(--pink-d)}
+.pp.ok{background:var(--teal-l)}.pp.no input{animation:shake .35s}
+.pp .pt{font-size:22px;font-weight:800;min-width:90px}
+.pp .abcd,.pp .ab2{flex:1 1 100%;display:grid;gap:8px}.pp .abcd{grid-template-columns:repeat(4,1fr)}.pp .ab2{grid-template-columns:1fr 1fr}
+.pq.wide .pp .abcd,.pq.lng .pp .abcd{grid-template-columns:1fr 1fr}
+.pp button[data-i]{min-height:52px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:21px;font-weight:800;color:var(--ink);padding:6px 10px;font-family:inherit}
+.pp .ab2 button,.pq.lng button[data-i]{text-align:right;font-size:19px}
+.pp button.right{background:var(--teal);color:#fff;border-color:var(--teal)}.pp button.wrong{background:var(--pink-l);border-color:var(--pink);animation:shake .35s}
+.sol{align-self:flex-start;background:none;border:2px dashed var(--line);border-radius:12px;padding:4px 14px;font:700 17px inherit;color:var(--ink);cursor:pointer;font-family:inherit}
+.why{font-size:19px;line-height:1.7;color:var(--teal-d);font-weight:700}
+.pqf .rev{opacity:0;transition:opacity .6s}.pq.done .pqf .rev{opacity:1}
+.fb.ok{color:var(--teal-d)}.fb.no{color:var(--bad)}
+.ex .card.q p{font-size:28px}.ex li{font-size:27px}
+.ov{position:absolute;inset:0;background:rgba(43,38,34,.55);display:none;align-items:center;justify-content:center;z-index:50}.ov.on{display:flex}
+.ovb{background:var(--bg);border-radius:24px;padding:24px 30px;width:1100px;max-height:780px;overflow-y:auto}
+.ml{display:grid;grid-template-columns:1fr 1fr;gap:6px 26px}
+.ml button{border:none;background:transparent;text-align:right;font-size:20px;padding:6px 10px;border-radius:10px;color:var(--ink)}
+.ml button:hover{background:var(--pink-l)}.ml button.cur{background:var(--pink-d);color:#FFF}.ml h3{grid-column:1/-1;margin-top:10px}
+.zoom img{max-width:1500px;max-height:840px;border-radius:16px;background:#fff}
+#play{display:none}
+html.stu,html.stu body{overflow:auto;background:var(--bg)}
+html.stu #stage{display:none}html.stu #play{display:block;direction:rtl}
+.phead{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:14px 18px;border-bottom:6px solid var(--teal)}
+.phead h1{font-size:26px;margin:0}.phead div{font-size:16px;font-weight:700}
+.qs{display:grid;gap:14px;max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.qcard{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:14px}
+.qcard .qt{font-weight:800;font-size:19px;margin-bottom:10px;line-height:1.6}
+.qcard .opt{font-size:18px}
+.pq[data-id="18"] .pp .ab2{grid-template-columns:repeat(3,1fr)}.pq[data-id="18"] .pp{padding:2px 6px;gap:6px}.exfig text{direction:ltr;unicode-bidi:plaintext}.chkf{width:560px;flex:none}.chkf .pqf{height:auto;border:0}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+<div id="stage">
+<div class="top" id="top"><span class="lsn">4-2</span><span class="ttl" id="ttl">القطع المتوسطة والارتفاعات في المثلث</span><button class="tb" id="bMenu">قائمة الشرائح</button><button class="tb" id="bFs">ملء الشاشة</button></div>
+<div class="goals" id="goals"><b>أهداف الدرس:</b><span class="gl" id="g1">1. أتعرّف القطع المتوسطة في المثلث وأستعملها.</span><span class="gl" id="g2">2. أتعرّف الارتفاعات في المثلث وأستعملها.</span></div>
+
+<section class="slide cover" data-id="cover" data-title="القطع المتوسطة والارتفاعات في المثلث"><div class="cv"><span class="blob a"></span><span class="blob b"></span><span class="blob c"></span>
+<div class="cvtools"><button class="tb" data-menu>قائمة الشرائح</button><button class="tb" data-fs>ملء الشاشة</button></div>
+<div class="grow">
+<div class="kick">الفصل 4: العلاقات في المثلث • الدرس 4-2</div>
+<h1>القطع المتوسطة<br>والارتفاعات في المثلث</h1>
+<div class="en">Medians and Altitudes of Triangle</div>
+<div class="rule"></div>
+<div class="cvbtns"><button class="cvb a" data-go="goals">ابدئي الدرس ←</button><button class="cvb b" data-go="challenge">تحدي المجموعات ←</button></div>
+</div>
+<div class="cvfigs">
+<figure class="cvf"><div class="disc"><svg id="heroG" dir="ltr" role="img" aria-label="مثلث وقطعه المتوسطة الثلاث تتلاقى في مركز المثلث"></svg></div><figcaption>مركز المثلث<small>تلاقي القطع المتوسطة<br>نقطة اتزان المثلث</small></figcaption></figure>
+<figure class="cvf"><div class="disc"><svg id="heroH" dir="ltr" role="img" aria-label="مثلث وارتفاعاته الثلاثة تتلاقى في ملتقى الارتفاعات"></svg></div><figcaption>ملتقى الارتفاعات<small>تلاقي الارتفاعات<br>داخل المثلث أو خارجه أو على ضلعه</small></figcaption></figure>
+</div>
+<div class="dua">اللهم لا سهل إلا ما جعلته سهلًا، وأنت تجعل الحَزْن إذا شئت سهلًا.<br>اللهم إني أسألك فهم النبيين، وحفظ المرسلين، وإلهام الملائكة المقربين.</div>
+</div></section>
+
+<section class="slide" data-id="goals" data-title="أهداف الدرس والمفردات" data-st="0" data-g="1">
+<div class="col" style="height:100%;gap:22px">
+<div class="row" style="height:auto">
+<div class="card def grow rise" style="--i:0"><h3>الهدف الأول</h3><p>أتعرّف القطع المتوسطة في المثلث وأستعملها.</p></div>
+<div class="card ok grow rise" style="--i:1"><h3>الهدف الثاني</h3><p>أتعرّف الارتفاعات في المثلث وأستعملها.</p></div>
+</div>
+<h2 class="rise" style="--i:2">المفردات</h2>
+<div class="vocab">
+<div class="voc rise" style="--i:3"><b>القطعة المتوسطة</b><span>median</span></div>
+<div class="voc rise" style="--i:4"><b>مركز المثلث</b><span>centroid</span></div>
+<div class="voc rise" style="--i:5"><b>الارتفاع</b><span>altitude</span></div>
+<div class="voc rise" style="--i:6"><b>ملتقى الارتفاعات</b><span>orthocenter</span></div>
+</div>
+<div class="card key rise" style="--i:7"><p><b>فيما سبق:</b> درستُ الأعمدة المنصفة ومنصفات الزوايا في المثلث واستعمالها.</p></div>
+</div></section>
+
+<section class="slide" data-id="why" data-title="لماذا؟ طاولة زجاجية على دعامة واحدة" data-st="0">
+<div class="row">
+<div class="col grow">
+<div class="card def"><h3>لماذا؟</h3><p>صمّم مهندس طاولة خاصة لأحد الزبائن، يتكوّن سطحها من لوح زجاجي <b>مثلث الشكل</b> يرتكز على <b>دعامة واحدة</b>. أين يضع الدعامة لكي يحافظ اللوح على اتزانه؟ يمكن إيجاد هذه النقطة برسم القطع المتوسطة، وتعيين نقطة تقاطعها.</p></div>
+<div class="vsteps" id="vsteps">
+<div class="vs"><span class="no">قبل</span><span>لديك قطعة كرتون مثلثة: أين تضعين إصبعك لتتزن عليه؟ اكتبي توقّعك.</span></div>
+<div class="vs" data-v="0"><span class="no">بعد 1</span><span>ما اسم القطعة التي تصل الرأس بمنتصف الضلع المقابل؟</span></div>
+<div class="vs" data-v="1"><span class="no">بعد 2</span><span>لماذا لا تكفي قطعة متوسطة واحدة للاتزان؟</span></div>
+<div class="vs" data-v="2"><span class="no">بعد 3</span><span>كم يبعد مركز المثلث عن الرأس؟</span></div>
+</div>
+</div>
+<div class="vid" id="vid"><button class="vbig" id="vbig" type="button">⛶ تكبير الفيديو</button><video id="vd" src="media/video.mp4" poster="media/poster.jpg" controls playsinline preload="metadata"></video><div class="vq" id="vq" role="dialog" aria-live="polite"></div></div>
+</div></section>
+
+<section class="slide" data-id="median" data-title="القطعة المتوسطة" data-st="1" data-g="1">
+<div class="row">
+<div class="col grow">
+<div class="card def rise" style="--i:0"><h3>القطعة المتوسطة</h3><p>القطعة المتوسطة لمثلث: قطعة مستقيمة طرفاها <b>أحد رؤوس المثلث</b> و<b>نقطة منتصف الضلع المقابل</b> لذلك الرأس.</p></div>
+<div class="card key rise" style="--i:1"><h3>كم قطعة متوسطة؟</h3><p>لكل مثلث <b>ثلاث</b> قطع متوسطة، تتلاقى في نقطة تُسمّى <b>مركز المثلث</b>، وتقع داخله دائمًا.</p></div>
+<div class="card ok rise" style="--i:2"><h3>انتبهي</h3><p>القطعة المتوسطة تنصّف الضلع، لكنها <b>ليست بالضرورة عمودية</b> عليه.</p></div>
+</div>
+<div class="lab"><p class="hint">اسحبي أي رأس: تبقى <b>M</b> منتصف الضلع <bdi>BC</bdi> دائمًا.</p><svg id="w1" dir="ltr" viewBox="0 0 600 400" role="img" aria-label="نشاط القطعة المتوسطة"></svg><div class="info" id="w1i"></div></div>
+</div></section>
+
+<section class="slide" data-id="centroid" data-title="نظرية مركز المثلث" data-st="1" data-g="1">
+<div class="row">
+<div class="col grow">
+<div class="card thm rise" style="--i:0"><span class="badge b-th">نظرية 4.7 — مركز المثلث</span><p style="margin-top:6px">يبعد مركز المثلث عن كل رأس من رؤوس المثلث <b>ثُلثَي</b> طول القطعة المستقيمة الواصلة بين ذلك الرأس ومنتصف الضلع المقابل له.</p></div>
+<div class="card key rise" style="--i:1"><h3>مثال</h3><p>إذا كانت P مركز △ABC فإن:<br><span class="m">AP = (2/3) AK ، BP = (2/3) BL ، CP = (2/3) CJ</span></p></div>
+<div class="card ok rise" style="--i:2"><h3>تذكّري</h3><p>الجزء القريب من الرأس = <b>ضعف</b> الجزء القريب من الضلع: <span class="m">AP = 2 PK</span></p></div>
+</div>
+<div class="lab"><p class="hint">اسحبي الرؤوس وراقبي النسبة بين <bdi>AP</bdi> و <bdi>AK</bdi>.</p><svg id="w2" dir="ltr" viewBox="0 0 600 400" role="img" aria-label="نشاط مركز المثلث"></svg><div class="info" id="w2i"></div></div>
+</div></section>
+
+<section class="slide" data-id="ex1" data-title="مثال 1: استعمال نظرية مركز المثلث" data-st="1" data-g="1"><div class="row" id="ex1"></div></section>
+<section class="slide" data-id="chk1" data-title="مثال 1: استعمال نظرية مركز المثلث" data-st="1" data-g="1">
+<div class="row">
+<div class="col grow" data-qc>
+<div class="acts"><span class="badge b-chk">تحقق من فهمك 1</span><span class="timer" data-timer="180">3:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div>
+<div class="card q"><p>في △ABC أعلاه، إذا كان FC = 15 ، فأوجدي طولَي القطعتين الآتيتين:</p></div>
+<div class="qrow"><label><span class="qn">1A</span> FQ</label><input inputmode="decimal" data-a="5" aria-label="الإجابة"><button class="btn solid">تحقق</button><span class="fb"></span></div>
+<div class="qrow"><label><span class="qn">1B</span> QC</label><input inputmode="decimal" data-a="10" aria-label="الإجابة"><button class="btn solid">تحقق</button><span class="fb"></span></div>
+</div>
+<div class="fig chkf" data-f="c1"></div>
+</div></section>
+<section class="slide" data-id="tak1" data-title="تأكد: سؤالا المثالين 1 و 2" data-st="1" data-g="1"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-chk">تأكد ✓ المثالان 1 , 2</span><span class="small">حلّي في دفترك ثم تحققي من إجابتك</span><span class="timer" data-timer="180">3:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="1"></div></div></section>
+<section class="slide" data-id="tah1" data-title="تحصيلي: مركز المثلث" data-st="1" data-g="1"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-tk">أسئلة التحصيلي</span><span class="small">حلّي في دفترك ثم اختاري الإجابة A أو B أو C أو D</span><span class="timer" data-timer="120">2:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="t4,t5"></div></div></section>
+
+<section class="slide" data-id="ex2" data-title="مثال 2: استعمال نظرية مركز المثلث" data-st="1" data-g="1"><div class="row" id="ex2"></div></section>
+<section class="slide" data-id="chk2" data-title="مثال 2: استعمال نظرية مركز المثلث" data-st="1" data-g="1">
+<div class="row">
+<div class="col grow" data-qc>
+<div class="acts"><span class="badge b-chk">تحقق من فهمك 2</span><span class="timer" data-timer="180">3:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div>
+<div class="card q"><p>في △JKL أعلاه، إذا كان RP = 3.5 ، JP = 9 ، فأوجدي طولَي القطعتين الآتيتين:</p></div>
+<div class="qrow"><label><span class="qn">2A</span> PL</label><input inputmode="decimal" data-a="7" aria-label="الإجابة"><button class="btn solid">تحقق</button><span class="fb"></span></div>
+<div class="qrow"><label><span class="qn">2B</span> PS</label><input inputmode="decimal" data-a="4.5" aria-label="الإجابة"><button class="btn solid">تحقق</button><span class="fb"></span></div>
+</div>
+<div class="fig chkf" data-f="c2"></div>
+</div></section>
+<section class="slide" data-id="tah2" data-title="تحصيلي: القطعة المتوسطة" data-st="1" data-g="1"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-tk">أسئلة التحصيلي</span><span class="small">حلّي في دفترك ثم اختاري الإجابة A أو B أو C أو D</span><span class="timer" data-timer="120">2:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="t3"></div></div></section>
+
+<section class="slide" data-id="ex3" data-title="مثال 3 من واقع الحياة: إيجاد المركز في المستوى الإحداثي" data-st="1" data-g="1"><div class="row" id="ex3"></div></section>
+<section class="slide" data-id="chk3" data-title="مثال 3: إيجاد المركز في المستوى الإحداثي" data-st="1" data-g="1">
+<div class="row">
+<div class="col grow" data-qc>
+<div class="acts"><span class="badge b-chk">تحقق من فهمك 3</span><span class="timer" data-timer="240">4:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div>
+<div class="card q"><p>تقع رؤوس مثلث آخر عند النقاط (12 , 1) ، (6 , 11.5) ، (0 , 4). ما إحداثيات النقطة التي يتزن عندها هذا المثلث؟ وضّحي إجابتك.</p></div>
+<div class="qrow"><label><span class="qn">3</span> الإحداثي x</label><input inputmode="decimal" data-a="6" aria-label="الإحداثي x"><button class="btn solid">تحقق</button><span class="fb"></span></div>
+<div class="qrow"><label><span class="qn">3</span> الإحداثي y</label><input inputmode="decimal" data-a="5.5" aria-label="الإحداثي y"><button class="btn solid">تحقق</button><span class="fb"></span></div>
+</div>
+<div class="fig chkf" data-f="c3"></div>
+</div></section>
+<section class="slide" data-id="tak3" data-title="تأكد: سؤال المثال 3" data-st="1" data-g="1"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-chk">تأكد ✓ المثال 3</span><span class="small">حلّي في دفترك ثم تحققي من إجابتك</span><span class="timer" data-timer="180">3:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="3"></div></div></section>
+
+<section class="slide" data-id="altitude" data-title="ارتفاعات المثلث" data-st="2" data-g="2">
+<div class="row">
+<div class="col grow">
+<div class="card def rise" style="--i:0"><h3>ارتفاع المثلث</h3><p>القطعة المستقيمة العمودية النازلة من أحد الرؤوس إلى المستقيم الذي يحوي الضلع المقابل لذلك الرأس، ويمكن أن يقع داخل المثلث أو خارجه أو على أحد أضلاعه.</p></div>
+<div class="card key rise" style="--i:1"><h3>قراءة الرياضيات</h3><p>يُطلق اسم الارتفاع على القطعة وعلى طولها، ويُفهم المقصود من سياق المسألة. ويُستعمل الارتفاع لحساب مساحة المثلث.</p></div>
+<div class="card ok rise" style="--i:2"><h3>متى يقع خارج المثلث؟</h3><p>في المثلث <b>المنفرج</b> نمدّ الضلع المقابل، فيقع الارتفاع خارج المثلث.</p></div>
+</div>
+<div class="lab"><p class="hint">اسحبي الرأس <b>B</b> يمينًا ويسارًا: أين يقع الارتفاع؟</p><svg id="w3" dir="ltr" viewBox="0 0 600 400" role="img" aria-label="نشاط الارتفاع"></svg><div class="info" id="w3i"></div></div>
+</div></section>
+
+<section class="slide" data-id="ortho" data-title="ملتقى الارتفاعات" data-st="2" data-g="2">
+<div class="row">
+<div class="col grow">
+<div class="card thm rise" style="--i:0"><span class="badge b-th">مفهوم أساسي — ملتقى الارتفاعات</span><p style="margin-top:6px">تتقاطع المستقيمات التي تحوي ارتفاعات أي مثلث في نقطة تُسمّى <b>ملتقى الارتفاعات</b>.</p></div>
+<div class="card key rise" style="--i:1"><h3>أين يقع؟</h3><p>حاد الزوايا: داخله • قائم: عند رأس الزاوية القائمة • منفرج: خارجه</p></div>
+<div class="card ok rise" style="--i:2"><h3>قارني</h3><p>مركز المثلث ← يقع <b>داخل المثلث دائمًا</b><br>ملتقى الارتفاعات ← داخله أو خارجه أو عليه</p></div>
+</div>
+<div class="lab"><p class="hint">اسحبي الرؤوس وراقبي موقع ملتقى الارتفاعات <b>H</b>.</p><svg id="w4" dir="ltr" viewBox="0 0 600 400" role="img" aria-label="نشاط ملتقى الارتفاعات"></svg><div class="info" id="w4i"></div></div>
+</div></section>
+
+<section class="slide" data-id="ex4" data-title="مثال 4: إيجاد ملتقى الارتفاعات في المستوى الإحداثي" data-st="2" data-g="2"><div class="row" id="ex4"></div></section>
+<section class="slide" data-id="chk4" data-title="مثال 4: إيجاد ملتقى الارتفاعات في المستوى الإحداثي" data-st="2" data-g="2">
+<div class="row">
+<div class="col grow" data-qc>
+<div class="acts"><span class="badge b-chk">تحقق من فهمك 4</span><span class="timer" data-timer="300">5:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div>
+<div class="card q"><p>أوجدي إحداثيات ملتقى ارتفاعات △ABC في الشكل المجاور.</p></div>
+<div class="qrow"><label><span class="qn">4</span> الإحداثي x</label><input inputmode="decimal" data-a="-0.8" aria-label="الإحداثي x"><button class="btn solid">تحقق</button><span class="fb"></span></div>
+<div class="qrow"><label><span class="qn">4</span> الإحداثي y</label><input inputmode="decimal" data-a="4.8" aria-label="الإحداثي y"><button class="btn solid">تحقق</button><span class="fb"></span></div>
+</div>
+<div class="fig chkf" data-f="c4"></div>
+</div></section>
+<section class="slide" data-id="tak4" data-title="تأكد: سؤال المثال 4" data-st="2" data-g="2"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-chk">تأكد ✓ المثال 4</span><span class="small">حلّي في دفترك ثم تحققي من إجابتك</span><span class="timer" data-timer="240">4:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="4"></div></div></section>
+<section class="slide" data-id="tah3" data-title="تحصيلي: الارتفاعات (1)" data-st="2" data-g="2"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-tk">أسئلة التحصيلي</span><span class="small">حلّي في دفترك ثم اختاري الإجابة A أو B أو C أو D</span><span class="timer" data-timer="120">2:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="t1,t2"></div></div></section>
+<section class="slide" data-id="tah4" data-title="تحصيلي: الارتفاعات (2)" data-st="2" data-g="2"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-tk">أسئلة التحصيلي</span><span class="small">حلّي في دفترك ثم اختاري الإجابة A أو B أو C أو D</span><span class="timer" data-timer="120">2:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="t6,t7"></div></div></section>
+
+<section class="slide" data-id="dr1" data-title="تدرب وحل المسائل (1)" data-st="3"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-ex">تدرب وحل المسائل</span><span class="small">المثالان 1 , 2: أوجدي كل طول</span><span class="timer" data-timer="300">5:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="5"></div></div></section>
+<section class="slide" data-id="dr2" data-title="تدرب وحل المسائل (2)" data-st="3"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-ex">تدرب وحل المسائل</span><span class="small">المثال 3 والجبر</span><span class="timer" data-timer="300">5:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="11,16"></div></div></section>
+<section class="slide" data-id="dr3" data-title="تدرب وحل المسائل (3)" data-st="3"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-ex">تدرب وحل المسائل</span><span class="small">جبر: الارتفاع</span><span class="timer" data-timer="180">3:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="17"></div></div></section>
+<section class="slide" data-id="dr4" data-title="تدرب وحل المسائل (4)" data-st="3"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-ex">تدرب وحل المسائل</span><span class="small">عمود منصف أم قطعة متوسطة أم ارتفاع؟</span><span class="timer" data-timer="240">4:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="18"></div></div></section>
+<section class="slide" data-id="dr5" data-title="مسائل مهارات التفكير العليا" data-st="3"><div class="col" style="gap:12px"><div class="acts"><span class="badge b-ex">مسائل مهارات التفكير العليا</span><span class="small">اكتشفي الخطأ</span><span class="timer" data-timer="180">3:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button></div><div class="pgrid" data-pq="27"></div></div></section>
+
+<section class="slide" data-id="summary" data-title="ملخص المفاهيم: قطع مستقيمة ونقاط خاصة في المثلث" data-st="4">
+<div class="imgc"><img src="media/card-summary.webp" alt="ملخص المفاهيم: قطع مستقيمة ونقاط خاصة في المثلث" data-zoom></div>
+</section>
+<section class="slide" data-id="sheet" data-title="ملخص درس (4-2)" data-st="4">
+<div class="imgc"><img src="media/card-hind.webp" alt="ملخص درس 4-2: القطع المتوسطة والارتفاعات في المثلث" data-zoom></div>
+</section>
+<section class="slide" data-id="life" data-title="هندسة الاتزان والتطبيقات التكاملية" data-st="4">
+<div class="imgc"><img src="media/card2030.webp" alt="القطع المتوسطة والارتفاعات في المثلث: هندسة الاتزان والتطبيقات التكاملية" data-zoom></div>
+</section>
+
+<section class="slide" data-id="challenge" data-title="تحدي المجموعات" data-st="5">
+<div class="col" style="gap:12px">
+<div class="acts"><span class="badge b-ex">امسحي رمز مجموعتك بجوال واحد • 10 أسئلة • الإجابة الأولى هي المعتمدة</span><span class="timer" id="tm" data-timer="600">10:00</span><button class="btn tl" data-tstart>تشغيل الوقت</button><button class="btn" id="newRound">جولة جديدة</button><span class="status" id="st">جارٍ الاتصال…</span></div>
+<div class="groups" id="groups"></div>
+</div></section>
+
+<section class="slide" data-id="close" data-title="الختام" data-st="6">
+<div class="col" style="gap:18px">
+<div class="row" style="height:auto">
+<div class="card def grow"><h3>القطع المتوسطة</h3><p>تتلاقى في <b>مركز المثلث</b>: يبعد عن كل رأس ثُلثَي طول القطعة المتوسطة، وهو نقطة الاتزان.</p></div>
+<div class="card ok grow"><h3>الارتفاعات</h3><p>تتلاقى في <b>ملتقى الارتفاعات</b>: داخل المثلث الحاد، وعند رأس القائمة، وخارج المنفرج.</p></div>
+<div class="card key grow"><h3>بطاقة الخروج</h3><p>كيف تجدين نقطة اتزان قطعة كرتون مثلثة بأقل عدد من الخطوط؟ ولماذا؟</p></div>
+</div>
+</div></section>
+
+<div class="bot" id="bot"><button class="nb" id="prev">→ السابق</button><span class="where">أين نحن؟</span><div class="stations" id="stations"></div><span class="cnt" id="cnt"></span><button class="nb" id="next">التالي ←</button></div>
+<div class="ov" id="menu"><div class="ovb"><div class="acts" style="justify-content:space-between;margin-bottom:10px"><h2>قائمة الشرائح</h2><button class="btn" data-close>إغلاق</button></div><div class="ml" id="ml"></div></div></div>
+<div class="ov zoom" id="zoom"><img alt=""></div>
+</div>
+
+<div id="play">
+<div class="phead" id="phead"><h1 id="pname"></h1><div id="pprog"></div><div id="pst" style="font-weight:500;opacity:.9"></div></div>
+<div class="qs" id="pqs"></div>
+</div>
+
+<script>
+{
+const ART_URL='';
+const P=(x,y)=>({x,y}),sub=(a,b)=>P(a.x-b.x,a.y-b.y),add=(a,b)=>P(a.x+b.x,a.y+b.y),mul=(a,k)=>P(a.x*k,a.y*k),dot=(a,b)=>a.x*b.x+a.y*b.y,len=a=>Math.hypot(a.x,a.y),dist=(a,b)=>len(sub(a,b));
+const nrm=a=>{const l=len(a)||1;return P(a.x/l,a.y/l)},perp=a=>P(-a.y,a.x),mid=(a,b)=>P((a.x+b.x)/2,(a.y+b.y)/2);
+const foot=(p,a,b)=>{const d=sub(b,a),t=dot(sub(p,a),d)/dot(d,d);return add(a,mul(d,t))};
+const circ=(A,B,C)=>{const d=2*(A.x*(B.y-C.y)+B.x*(C.y-A.y)+C.x*(A.y-B.y));if(Math.abs(d)<1e-6)return null;const a2=A.x*A.x+A.y*A.y,b2=B.x*B.x+B.y*B.y,c2=C.x*C.x+C.y*C.y;return P((a2*(B.y-C.y)+b2*(C.y-A.y)+c2*(A.y-B.y))/d,(a2*(C.x-B.x)+b2*(A.x-C.x)+c2*(B.x-A.x))/d)};
+const U=40,f1=v=>(v/U).toFixed(1);
+const ang=(V,A,B)=>{const u=nrm(sub(A,V)),w=nrm(sub(B,V));return Math.acos(Math.max(-1,Math.min(1,dot(u,w))))*180/Math.PI};
+const L=(a,b,c,w=2,da='')=>`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${c}" stroke-width="${w}" ${da?`stroke-dasharray="${da}"`:''} stroke-linecap="round"/>`;
+const T=(p,s,c,sz=20,fam='STIX Two Text,serif')=>`<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" fill="${c}" font-size="${sz}" font-weight="700" font-style="${fam[0]==='S'?'italic':'normal'}" text-anchor="middle" dominant-baseline="middle" font-family="${fam}" paint-order="stroke" stroke="#FFFFFF" stroke-width="5">${s}</text>`;
+const Dt=(p,c,r=5)=>`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${r}" fill="${c}"/>`;
+const longLine=(p,d,c,w=2,da='')=>{const u=nrm(d);return L(add(p,mul(u,-1500)),add(p,mul(u,1500)),c,w,da)};
+const ra=(F,d,toward,c,s=12)=>{const u=nrm(d),n=nrm(sub(toward,F)),a=add(F,mul(u,s)),b=add(a,mul(n,s)),e=add(F,mul(n,s));return `<polyline points="${a.x},${a.y} ${b.x},${b.y} ${e.x},${e.y}" fill="none" stroke="${c}" stroke-width="1.8"/>`};
+const tick=(a,b,c)=>{const m=mid(a,b),n=perp(nrm(sub(b,a)));return L(add(m,mul(n,-8)),add(m,mul(n,8)),c,2.5)};
+const lbl=(a,b,txt,c,off=16,away=null)=>{const m=mid(a,b);let n=perp(nrm(sub(b,a)));if(away&&dot(sub(m,away),n)<0)n=mul(n,-1);return T(add(m,mul(n,off)),txt,c,18,'Tajawal,sans-serif')};
+const clampP=p=>P(Math.max(24,Math.min(576,p.x)),Math.max(24,Math.min(376,p.y)));
+const grid=()=>{let s='';for(let x=0;x<=600;x+=40)s+=L(P(x,0),P(x,400),'#F1E6EB',1);for(let y=0;y<=400;y+=40)s+=L(P(0,y),P(600,y),'#F1E6EB',1);return s};
+const C={ink:'#2B2622',t:'#4A73A0',m:'#C15F3C',o:'#D97757',os:'#FFE7A0',ts:'#E6EDF4'};
+function widget(id,st,handles,move,draw,info){
+  const svg=document.getElementById(id),inf=document.getElementById(id+'i');let k=null;
+  const render=()=>{svg.innerHTML=grid()+draw(st)+handles(st).map(h=>`<g class="h" data-k="${h.k}"><circle cx="${h.p.x}" cy="${h.p.y}" r="24" fill="transparent"/><circle cx="${h.p.x}" cy="${h.p.y}" r="10" fill="${h.c}" stroke="#FFFFFF" stroke-width="3"/></g>`).join('');inf.innerHTML=info(st)};
+  const pt=e=>{const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const r=q.matrixTransform(svg.getScreenCTM().inverse());return clampP(P(r.x,r.y))};
+  svg.addEventListener('pointerdown',e=>{const g=e.target.closest('[data-k]');if(!g)return;k=g.dataset.k;svg.setPointerCapture(e.pointerId);e.preventDefault()});
+  svg.addEventListener('pointermove',e=>{if(k==null)return;move(st,k,pt(e));render()});
+  const up=()=>{k=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);render();
+}
+const tkn=(a,b,n,c)=>{const m=mid(a,b),u=nrm(sub(b,a)),nn=perp(u);let s='';for(let i=0;i<n;i++){const o=add(m,mul(u,(i-(n-1)/2)*6));s+=L(add(o,mul(nn,-8)),add(o,mul(nn,8)),c,2.4)}return s};
+const cen=(A,B,Cc)=>P((A.x+B.x+Cc.x)/3,(A.y+B.y+Cc.y)/3);
+const orth=(A,B,Cc)=>{const O=circ(A,B,Cc);return O?P(A.x+B.x+Cc.x-2*O.x,A.y+B.y+Cc.y-2*O.y):null};
+const triMove=(st,k,p)=>{const o={...st,[k]:p};if(Math.abs((o.B.x-o.A.x)*(o.C.y-o.A.y)-(o.C.x-o.A.x)*(o.B.y-o.A.y))/2>4000)st[k]=p};
+const triH=st=>['A','B','C'].map(k=>({k,p:st[k],c:C.ink}));
+const vl=(st,k)=>{const G=cen(st.A,st.B,st.C);return T(add(st[k],mul(nrm(sub(st[k],G)),26)),k,C.ink)};
+const tri=st=>`<polygon points="${st.A.x},${st.A.y} ${st.B.x},${st.B.y} ${st.C.x},${st.C.y}" fill="none" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+const away=(p,from,k=26)=>add(p,mul(nrm(sub(p,from)),k));
+widget('w1',{A:P(250,60),B:P(90,330),C:P(510,320)},triH,triMove,
+ st=>{const M=mid(st.B,st.C);return tri(st)+L(st.A,M,C.o,4.5)+tkn(st.B,M,1,C.m)+tkn(M,st.C,1,C.m)+Dt(M,C.m,6)+lbl(st.B,M,f1(dist(st.B,M)),C.m,24,st.A)+lbl(M,st.C,f1(dist(M,st.C)),C.m,24,st.A)+T(away(M,st.A,30),'M',C.m)+vl(st,'A')+vl(st,'B')+vl(st,'C')},
+ st=>{const M=mid(st.B,st.C);return `<span class="num">BM = ${f1(dist(st.B,M))}</span><span class="num">MC = ${f1(dist(M,st.C))}</span><span class="eq"><bdi>AM</bdi> قطعة متوسطة: تصل الرأس A بمنتصف الضلع المقابل</span>`});
+widget('w2',{A:P(240,50),B:P(80,340),C:P(530,320)},triH,triMove,
+ st=>{const {A,B}=st,Cc=st.C,G=cen(A,B,Cc),K=mid(B,Cc),Lm=mid(A,Cc),J=mid(A,B);let s=tri(st)+L(B,Lm,C.t,2.5)+L(Cc,J,C.t,2.5)+L(A,G,C.o,5)+L(G,K,C.t,5);
+  s+=tkn(B,K,1,C.m)+tkn(K,Cc,1,C.m)+tkn(A,Lm,2,C.m)+tkn(Lm,Cc,2,C.m)+tkn(A,J,3,C.m)+tkn(J,B,3,C.m);
+  s+=lbl(A,G,f1(dist(A,G)),C.o,22,B)+lbl(G,K,f1(dist(G,K)),C.t,22,B)+[[K,'K'],[Lm,'L'],[J,'J']].map(([p,n])=>Dt(p,C.m,5)+T(away(p,G,26),n,C.m)).join('');
+  return s+Dt(G,C.m,8)+T(add(G,P(22,-16)),'P',C.m)+vl(st,'A')+vl(st,'B')+vl(st,'C')},
+ st=>{const G=cen(st.A,st.B,st.C),K=mid(st.B,st.C),ap=dist(st.A,G),ak=dist(st.A,K);return `<span class="num">AP = ${f1(ap)}</span><span class="num">PK = ${f1(dist(G,K))}</span><span class="num">AK = ${f1(ak)}</span><span class="eq"><bdi>AP ÷ AK = ${(ap/ak).toFixed(2)}</bdi> = ثُلثان دائمًا</span>`});
+const altB=st=>{const F=foot(st.B,st.A,st.C),d=sub(st.C,st.A),t=dot(sub(F,st.A),d)/dot(d,d);return{F,t}};
+widget('w3',{A:P(130,320),B:P(260,80),C:P(470,320)},st=>[{k:'B',p:st.B,c:C.m},{k:'A',p:st.A,c:C.ink},{k:'C',p:st.C,c:C.ink}],
+ (st,k,p)=>{if(k==='B'){if(Math.abs(p.y-st.A.y)>70)st.B=p}else triMove(st,k,p)},
+ st=>{const {F,t}=altB(st);let s='';if(t<-0.01)s+=L(st.A,F,C.ink,2.5,'8 7');if(t>1.01)s+=L(st.C,F,C.ink,2.5,'8 7');
+  s+=`<polygon points="${st.A.x},${st.A.y} ${st.B.x},${st.B.y} ${st.C.x},${st.C.y}" fill="#FBEDE6" fill-opacity=".6" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+  s+=L(st.B,F,C.o,5)+ra(F,sub(Math.abs(t)<0.5?st.C:st.A,F),st.B,C.m,15)+Dt(F,C.m,6)+T(away(F,st.B,26),'D',C.m)+lbl(st.B,F,f1(dist(st.B,F)),C.o,24,st.A);
+  return s+vl(st,'A')+vl(st,'B')+vl(st,'C')},
+ st=>{const {t}=altB(st),w=t<-0.01||t>1.01?['خارج المثلث','منفرج الزاوية','نمدّ الضلع AC']:t<=0.01||t>=0.99?['على أحد أضلاع المثلث','قائم الزاوية','الارتفاع هو ضلع القائمة']:['داخل المثلث','حاد الزاويتين عند A و C','—'];
+  return `<span class="eq"><bdi>BD ⊥ AC</bdi></span><span class="pill t">الارتفاع ${w[0]}</span><span>المثلث ${w[1]}</span>${w[2]!=='—'?`<span>${w[2]}</span>`:''}`});
+const kind=st=>{const mx=Math.max(ang(st.A,st.B,st.C),ang(st.B,st.A,st.C),ang(st.C,st.A,st.B));return mx>91.5?['منفرج الزاوية','خارج المثلث']:mx>=88.5?['قائم الزاوية','عند رأس الزاوية القائمة']:['حاد الزوايا','داخل المثلث']};
+widget('w4',{A:P(250,60),B:P(90,330),C:P(500,320)},triH,triMove,
+ st=>{const H=orth(st.A,st.B,st.C);if(!H)return'';let s='';const opp={A:['B','C'],B:['C','A'],C:['A','B']};
+  ['A','B','C'].forEach(k=>{const [p,q]=opp[k],F=foot(st[k],st[p],st[q]);s+=longLine(st[k],sub(F,st[k]),C.t,1.6,'6 7')+longLine(st[p],sub(st[q],st[p]),'#C9B9A8',1.6,'3 6')});
+  s+=`<polygon points="${st.A.x},${st.A.y} ${st.B.x},${st.B.y} ${st.C.x},${st.C.y}" fill="#E6EDF4" fill-opacity=".55" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>`;
+  ['A','B','C'].forEach(k=>{const [p,q]=opp[k],F=foot(st[k],st[p],st[q]);if(dist(F,st[k])>2)s+=L(st[k],F,C.o,3.5)+ra(F,sub(dist(F,st[p])>dist(F,st[q])?st[p]:st[q],F),st[k],C.m,12)});
+  return s+Dt(H,C.m,8)+T(add(H,P(20,-18)),'H',C.m)+vl(st,'A')+vl(st,'B')+vl(st,'C')},
+ st=>{const k=kind(st);return `<span class="pill t">المثلث ${k[0]}</span><span>ملتقى الارتفاعات <b>${k[1]}</b></span>`});
+
+{const A=P(150,40),B=P(40,230),Cc=P(260,215),G=cen(A,B,Cc),H=orth(A,B,Cc),tc='#4A73A0',oc='#D97757',tr='#6B4A3A';
+ const T3=`<polygon points="${A.x},${A.y} ${B.x},${B.y} ${Cc.x},${Cc.y}" fill="#FBEDE6" stroke="${tr}" stroke-width="4" stroke-linejoin="round" pathLength="1" class="draw" style="--i:0"/>`;
+ const ln=(a,b,c,w,i)=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" pathLength="1" class="draw" style="--i:${i}"/>`;
+ let s1=T3;[[A,mid(B,Cc),[B,Cc],1],[B,mid(A,Cc),[A,Cc],2],[Cc,mid(A,B),[A,B],3]].forEach(([V,M,[p,q],n],k)=>{s1+=ln(V,M,tc,3.5,1+k*.45);s1+=`<g class="pop" style="--i:${1.7+k*.45}">${tkn(p,M,n,oc)}${tkn(M,q,n,oc)}</g>`});
+ s1+=`<g class="pop" style="--i:3.2"><circle class="cvdot" cx="${G.x}" cy="${G.y}" r="9" fill="${oc}"/></g>`;
+ const hG=document.getElementById('heroG');hG.setAttribute('viewBox','20 20 260 230');hG.innerHTML=s1;
+ let s2=T3;[[A,B,Cc],[B,Cc,A],[Cc,A,B]].forEach(([V,p,q],k)=>{const F=foot(V,p,q);s2+=ln(V,F,tc,3.5,1+k*.45);s2+=`<g class="pop" style="--i:${1.7+k*.45}">${ra(F,sub(q,F),V,oc,11)}</g>`});
+ s2+=`<g class="pop" style="--i:3.2"><circle class="cvdot" cx="${H.x}" cy="${H.y}" r="9" fill="${oc}"/></g>`;
+ const hH=document.getElementById('heroH');hH.setAttribute('viewBox','20 20 260 230');hH.innerHTML=s2;}
+const gridSys=(x0,x1,y0,y1,ox,oy,W,H,opt={})=>{const u=Math.min(W/(x1-x0),H/(y1-y0)),bx=ox+(W-u*(x1-x0))/2,by=oy+(H-u*(y1-y0))/2,p=(x,y)=>P(bx+(x-x0)*u,by+(y1-y)*u);let s='';
+ for(let x=x0;x<=x1;x++)s+=L(p(x,y0),p(x,y1),'#DCE3EA',1);for(let y=y0;y<=y1;y++)s+=L(p(x0,y),p(x1,y),'#DCE3EA',1);
+ s+=L(p(0,y0),p(0,y1),'#2B2622',1.8)+L(p(x0,0),p(x1,0),'#2B2622',1.8);const fs=opt.fs||16;
+ s+=T(add(p(x1,0),P(-8,-12)),'x','#2B2622',fs)+T(add(p(0,y1),P(12,8)),'y','#2B2622',fs)+T(add(p(0,0),P(-10,12)),'O','#2B2622',fs-2);
+ if(opt.nums)for(let x=x0;x<=x1;x++)if(x&&x%opt.nums===0)s+=T(add(p(x,0),P(0,14)),x,'#8A8079',12,'Tajawal,sans-serif');
+ if(opt.nums)for(let y=y0;y<=y1;y++)if(y&&y%opt.nums===0)s+=T(add(p(0,y),P(-12,0)),y,'#8A8079',12,'Tajawal,sans-serif');
+ return{p,s,u,box:[p(x0,y1),p(x1,y0)]}};
+
+const MRE=/[A-Za-z0-9△∠√(−][A-Za-z0-9△∠°√²=+−\-.,()÷⊥⟹≅½/ ]*[A-Za-z0-9°)²½]|[A-Za-z0-9]/g;
+function iso(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('svg,script,style,bdi,.m,.num,.qn,.voc span,.en,.lsn,.cnt,.timer,input')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{const t=n.nodeValue;if(!/[A-Za-z0-9]/.test(t)||!/[؀-ۿ]/.test(t))return;const f=document.createDocumentFragment();let i=0;t.replace(MRE,(m,o)=>{f.append(t.slice(i,o));const b=document.createElement('bdi');b.dir='ltr';b.textContent=m.trim();f.append(b);if(m.endsWith(' '))f.append(' ');i=o+m.length;return m});f.append(t.slice(i));n.replaceWith(f)})}
+
+const num=v=>parseFloat(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(/[−–]/g,'-').replace(/[^\d.\-]/g,''));
+document.querySelectorAll('[data-qc] .qrow').forEach(r=>{const i=r.querySelector('input'),b=r.querySelector('button'),f=r.querySelector('.fb');
+ const go=()=>{const v=num(i.value);r.classList.remove('ok','no');void r.offsetWidth;if(isNaN(v)){f.textContent='اكتبي عددًا';return}const ok=Math.abs(v-parseFloat(i.dataset.a))<0.06;r.classList.add(ok?'ok':'no');f.textContent=ok?'إجابة صحيحة، أحسنتِ':'حاولي مرة أخرى'};
+ b.addEventListener('click',go);i.addEventListener('keydown',e=>{if(e.key==='Enter')go()})});
+
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+document.querySelectorAll('[data-tstart]').forEach(b=>{const t=b.parentElement.querySelector('[data-timer]');let left=+t.dataset.timer,iv=null;
+ b.addEventListener('click',()=>{if(iv){clearInterval(iv);iv=null;b.textContent='استئناف';return}if(left<=0){left=+t.dataset.timer;t.classList.remove('end');t.textContent=fmt(left)}
+  iv=setInterval(()=>{left--;t.textContent=fmt(Math.max(0,left));if(left<=0){clearInterval(iv);iv=null;t.classList.add('end');b.textContent='إعادة'}},1000);b.textContent='إيقاف'})});
+
+{const VQ=[
+ {q:'القطعة التي تصل رأس المثلث بمنتصف الضلع المقابل له تُسمّى:',o:['الارتفاع','القطعة المتوسطة','منصف الزاوية','العمود المنصف'],a:1,w:'القطعة المتوسطة تقسم الضلع المقابل إلى نصفين متساويين.'},
+ {q:'لماذا لا تكفي قطعة متوسطة واحدة ليتزن المثلث على دعامة؟',o:['لأنها تحقق توازنًا على خط واحد فقط، فنحتاج نقطة تقاطع قطعتين متوسطتين','لأنها أطول من أضلاع المثلث','لأنها لا تمر بأي رأس من رؤوس المثلث','لأنها عمودية على الضلع دائمًا'],a:0,w:'التوازن على قطعة متوسطة واحدة غير مكتمل؛ وتقاطع قطعتين متوسطتين يحدد نقطة واحدة هي مركز المثلث.'},
+ {q:'يبعد مركز المثلث عن كل رأس:',o:['نصف طول القطعة المتوسطة','ثُلث طول القطعة المتوسطة','ثُلثَي طول القطعة المتوسطة','طول القطعة المتوسطة كاملة'],a:2,w:'نظرية مركز المثلث: AP = (2/3) AK'}];
+ const v=document.getElementById('vd'),box=document.getElementById('vq'),done=new Set();
+ const show=i=>{const q=VQ[i];v.pause();box.innerHTML=`<span class="tagv">سؤال بعد المشاهدة (${i+1} من ${VQ.length})</span><div class="qt">${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="lt">${'أبجد'[j]}</span><span>${o}</span></button>`).join('')}</div><div class="why2"></div>`;box.classList.add('on');iso(box);
+  box.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{const w=box.querySelector('.why2');if(+b.dataset.j!==q.a){b.classList.add('wrong');w.textContent='ليست هذه، فكّري مرة أخرى.';return}
+   b.classList.add('right');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);w.textContent='أحسنتِ! '+q.w;iso(w);done.add(i);const li=document.querySelector(`#vsteps [data-v="${i}"]`);if(li)li.classList.add('done');
+   const c=document.createElement('button');c.className='btn solid';c.textContent=i<VQ.length-1?'السؤال التالي':'إغلاق';c.addEventListener('click',()=>{box.classList.remove('on');const n=VQ.findIndex((_,k)=>k>i&&!done.has(k));if(n>=0)show(n)});box.append(c)}))};
+ v.addEventListener('ended',()=>{const n=VQ.findIndex((_,k)=>!done.has(k));if(n>=0)show(n)});}
+const EX=[
+ {t:'مثال 1: استعمال نظرية مركز المثلث',q:'إذا كانت النقطة Q مركز △ABC ، و BE = 9 ، فأوجدي كلًّا من BQ ، QE.',s:['حسب نظرية مركز المثلث: BQ = (2/3) BE','BQ = (2/3)(9) = 6','BQ + QE = BE ⟹ 6 + QE = 9','QE = 3']},
+ {t:'مثال 2: استعمال نظرية مركز المثلث',q:'في △JKL ، إذا كان PT = 2 ، فأوجدي KP.',s:['JR ≅ RK ، إذن R منتصف JK ، و S , T منتصفا KL , LJ ، فالقطع JS , KT , LR متوسطة، و P مركز △JKL','حسب نظرية مركز المثلث: KP = (2/3) KT = (2/3)(KP + PT)','KP = (2/3)(KP + 2) = (2/3)KP + 4/3','(1/3)KP = 4/3 ⟹ KP = 4']},
+ {t:'مثال 3 من واقع الحياة: إيجاد المركز في المستوى الإحداثي',q:'<b>فن الأداء:</b> في مهرجان رياضي يخطط عبدالعزيز لاتزان قطع مثلثة من المعدن. وعندما وُضع مثلث على مستوى إحداثي كانت رؤوسه عند النقاط (1 , 10) ، (5 , 0) ، (9 , 5). ما إحداثيات النقطة التي يجب أن يثبّت عندها المثلث حتى يحفظه متوازنًا؟',s:['منتصف AB حيث A(1 , 10) و B(5 , 0) هو D((1 + 5)/2 , (10 + 0)/2) = D(3 , 5)','القطعة DC أفقية، وطولها 9 − 3 = 6 وحدات','PC = (2/3)(6) = 4 ⟹ P(9 − 4 , 5) = P(5 , 5)','للتحقق: F منتصف AC هي F(5 , 7.5) ، و BF رأسية، و BP = (2/3)(7.5) = 5 ⟹ P(5 , 5) ✓','يتزن المثلث عند النقطة (5 , 5)']},
+ {t:'مثال 4: إيجاد ملتقى الارتفاعات في المستوى الإحداثي',q:'<b>هندسة إحداثية:</b> إذا كانت رؤوس △FGH هي F(−2 , 4) ، G(4 , 4) ، H(1 , −2) ، فأوجدي إحداثيات ملتقى ارتفاعاته.',s:['ميل GH = (4 − (−2)) ÷ (4 − 1) = 2 ، إذن ميل الارتفاع من F يساوي −1/2','الارتفاع من F: y − 4 = −(1/2)(x + 2) ⟹ y = −(1/2)x + 3','ميل FH = (−2 − 4) ÷ (1 − (−2)) = −2 ، إذن ميل الارتفاع من G يساوي 1/2','الارتفاع من G: y − 4 = (1/2)(x − 4) ⟹ y = (1/2)x + 2','نحلّ النظام: 2y = 5 ⟹ y = 5/2 ، ثم 5/2 = (1/2)x + 2 ⟹ x = 1','إحداثيات ملتقى الارتفاعات: (1 , 2.5)']}];
+const exCard=(e,i)=>`<div class="ex"><span class="badge b-ex" style="align-self:flex-start">${e.t}</span><div class="card q"><p>${e.q}</p></div><ol>${e.s.map(x=>/[؀-ۿ]/.test(x)?`<li>${x}</li>`:`<li><bdi dir="ltr" class="m">${x}</bdi></li>`).join('')}</ol><div class="acts" style="margin-top:auto"><button class="btn solid" data-n>الخطوة التالية</button><button class="btn" data-r>من البداية</button></div></div>`;
+const BLx='#4A73A0',MKx='#C15F3C',INx='#2B2622',ORx='#D97757';
+const lay=(k,s)=>`<g class="exl" data-k="${k}">${s}</g>`;
+const bg=`<rect x="0" y="0" width="520" height="440" rx="18" fill="#fff"/>`;
+const box=(x,y,w,txt)=>`<rect x="${x}" y="${y}" width="${w}" height="44" rx="12" fill="#E6EDF4" stroke="${BLx}" stroke-width="2"/>`+T(P(x+w/2,y+23),txt,'#3E5F80',22);
+const exWrap=(s,al)=>`<svg viewBox="-8 -8 536 456" class="exfig" dir="ltr" role="img" aria-label="${al}">${s}</svg>`;
+const exFig1=()=>{const B=P(250,50),A=P(40,390),Cc=P(490,390),Fp=mid(A,B),D=mid(B,Cc),E=mid(A,Cc),Q=cen(A,B,Cc);
+ let s=bg+`<polygon points="${A.x},${A.y} ${B.x},${B.y} ${Cc.x},${Cc.y}" fill="none" stroke="${BLx}" stroke-width="4" stroke-linejoin="round"/>`+L(A,D,BLx,2.5)+L(Cc,Fp,BLx,2.5)+L(B,E,BLx,2.5);
+ s+=lay(0,box(20,20,130,'BE = 9'));
+ s+=lay(1,L(B,Q,ORx,7)+L(Q,E,'#8EA8C3',7));
+ s+=lay(2,lbl(B,Q,'6',ORx,22,Cc));
+ s+=lay(4,lbl(Q,E,'3',BLx,22,Cc)+box(370,20,130,'QE = 3'));
+ s+=Dt(Q,MKx,6)+[[A,'A',-16,10],[B,'B',0,-22],[Cc,'C',16,10],[Fp,'F',-20,-6],[D,'D',20,-6],[E,'E',0,26],[Q,'Q',22,-4]].map(([p,n,dx,dy])=>T(add(p,P(dx,dy)),n,INx,26)).join('');
+ return exWrap(s,'Q مركز المثلث ABC والقطع المتوسطة AD و BE و CF')};
+const exFig2=()=>{const K=P(90,50),Lp=P(490,140),J=P(40,400),R=mid(J,K),S=mid(K,Lp),Tt=mid(J,Lp),Pp=cen(J,K,Lp);
+ let s=bg+`<polygon points="${J.x},${J.y} ${K.x},${K.y} ${Lp.x},${Lp.y}" fill="none" stroke="${BLx}" stroke-width="4" stroke-linejoin="round"/>`+L(J,S,BLx,2.5)+L(K,Tt,BLx,2.5)+L(Lp,R,BLx,2.5);
+ s+=tkn(J,R,2,MKx)+tkn(R,K,2,MKx)+tkn(K,S,1,MKx)+tkn(S,Lp,1,MKx)+tkn(J,Tt,3,MKx)+tkn(Tt,Lp,3,MKx);
+ s+=lay(0,lbl(Pp,Tt,'2',MKx,20,K));
+ s+=lay(2,L(K,Pp,ORx,7)+L(Pp,Tt,'#8EA8C3',7));
+ s+=lay(4,lbl(K,Pp,'4',ORx,22,Lp)+box(370,360,130,'KP = 4'));
+ s+=Dt(Pp,MKx,6)+[[J,'J',-16,10],[K,'K',-6,-22],[Lp,'L',20,0],[R,'R',-22,-4],[S,'S',4,-22],[Tt,'T',4,26],[Pp,'P',0,-24]].map(([p,n,dx,dy])=>T(add(p,P(dx,dy)),n,INx,26)).join('');
+ return exWrap(s,'P مركز المثلث JKL')};
+const exFig3=()=>{const g=gridSys(0,10,0,11,12,8,496,424,{nums:1,fs:18}),p=g.p,A=p(1,10),B=p(5,0),Cc=p(9,5),D=p(3,5),Pp=p(5,5),Fp=p(5,7.5);
+ let s=bg+g.s+`<polygon points="${A.x},${A.y} ${B.x},${B.y} ${Cc.x},${Cc.y}" fill="#FBEDE6" fill-opacity=".5" stroke="${BLx}" stroke-width="4" stroke-linejoin="round"/>`;
+ s+=lay(1,Dt(D,MKx,7)+T(add(D,P(-36,-4)),'D(3, 5)',MKx,18));
+ s+=lay(2,L(D,Cc,ORx,6)+T(add(mid(D,Cc),P(30,-18)),'6',ORx,24));
+ s+=lay(3,L(Pp,Cc,MKx,7)+Dt(Pp,MKx,9)+T(add(Pp,P(0,-24)),'P(5, 5)',MKx,20));
+ s+=lay(4,L(B,Fp,'#5E9E8C',4,'8 6')+Dt(Fp,'#5E9E8C',7)+T(add(Fp,P(44,-8)),'F(5, 7.5)','#5E9E8C',18));
+ s+=lay(5,box(350,16,150,'P(5 , 5)'));
+ s+=[[A,'A(1, 10)',52,4],[B,'B(5, 0)',46,-14],[Cc,'C(9, 5)',8,-22]].map(([q,n,dx,dy])=>Dt(q,INx,6)+T(add(q,P(dx,dy)),n,INx,18)).join('');
+ return exWrap(s,'المثلث ABC على المستوى الإحداثي')};
+const exFig4=()=>{const g=gridSys(-3,5,-3,5,12,8,496,424,{nums:1,fs:18}),p=g.p,Fp=p(-2,4),G=p(4,4),H=p(1,-2),O=p(1,2.5),[b0,b1]=g.box;
+ const clip=`<clipPath id="ex4clip"><rect x="${b0.x}" y="${b0.y}" width="${b1.x-b0.x}" height="${b1.y-b0.y}"/></clipPath>`;
+ const fF=foot(Fp,G,H),fG=foot(G,Fp,H);
+ let s=bg+clip+g.s+`<polygon points="${Fp.x},${Fp.y} ${G.x},${G.y} ${H.x},${H.y}" fill="#E6EDF4" fill-opacity=".5" stroke="${BLx}" stroke-width="4" stroke-linejoin="round"/>`;
+ s+=lay(1,L(G,H,ORx,6));
+ s+=lay(2,`<g clip-path="url(#ex4clip)">${longLine(Fp,sub(fF,Fp),MKx,3,'10 7')}</g>`+ra(fF,sub(G,fF),Fp,MKx,14)+T(p(3.4,0.7),'y = −½x + 3',MKx,18));
+ s+=lay(3,L(Fp,H,ORx,6));
+ s+=lay(4,`<g clip-path="url(#ex4clip)">${longLine(G,sub(fG,G),'#5E9E8C',3,'10 7')}</g>`+ra(fG,sub(H,fG),G,'#5E9E8C',14)+T(p(-1.5,0.4),'y = ½x + 2','#5E9E8C',18));
+ s+=lay(6,Dt(O,MKx,9)+T(add(O,P(50,4)),'(1, 2.5)',MKx,20));
+ s+=[[Fp,'F(−2, 4)',0,-20],[G,'G(4, 4)',0,-20],[H,'H(1, −2)',52,6]].map(([q,n,dx,dy])=>Dt(q,INx,6)+T(add(q,P(dx,dy)),n,INx,18)).join('');
+ return exWrap(s,'المثلث FGH على المستوى الإحداثي')};
+EX[0].fig=exFig1;EX[1].fig=exFig2;EX[2].fig=exFig3;EX[3].fig=exFig4;
+EX.forEach((e,i)=>{const el=document.getElementById('ex'+(i+1));el.innerHTML=exCard(e);if(e.fig){el.querySelector('.ex').insertAdjacentHTML('afterend',`<div class="fig exf">${e.fig()}</div>`);el.querySelectorAll('.exl[data-k="0"]').forEach(g=>g.classList.add('on'))}});
+const exSync=card=>{const k=card.querySelectorAll('li.on').length,f=card.parentElement.querySelector('.exfig');if(f)f.querySelectorAll('.exl').forEach(g=>g.classList.toggle('on',+g.dataset.k<=k))};
+document.querySelectorAll('.ex').forEach(card=>card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const lis=[...card.querySelectorAll('li')],n=card.querySelector('[data-n]');
+ if('r' in b.dataset){lis.forEach(l=>l.classList.remove('on'));n.textContent='الخطوة التالية';exSync(card);return}const nx=lis.find(l=>!l.classList.contains('on'));if(nx)nx.classList.add('on');if(lis.every(l=>l.classList.contains('on')))n.textContent='اكتمل الحل';exSync(card)}));
+
+{const BL='#4A73A0',MK='#C15F3C',IN='#2B2622',PK='#D97757';
+ const S=(a,b,c=BL,w=2.6)=>L(a,b,c,w);
+ const pg=(pts,c=BL,f='none')=>`<polygon points="${pts.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" fill="${f}" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/>`;
+ const V=(p,s,dx,dy)=>T(add(p,P(dx,dy)),s,IN,21);
+ const N=(p,s,dx=0,dy=0,c=IN,sz=17)=>T(add(p,P(dx,dy)),s,c,sz,'Tajawal,sans-serif');
+ const RA=(F,a,b)=>ra(F,sub(a,F),b,MK,11);
+ const svg=(s,vb='-10 -12 320 254')=>`<svg viewBox="${vb}" dir="ltr" class="pqf">${s}</svg>`;
+ const med3=(A,B,Cc,ticks=[1,2,3],c=BL)=>{const ma=mid(B,Cc),mb=mid(A,Cc),mc=mid(A,B);let s=pg([A,B,Cc],c)+S(A,ma,c,2)+S(B,mb,c,2)+S(Cc,mc,c,2);if(ticks)s+=tkn(B,ma,ticks[0],MK)+tkn(ma,Cc,ticks[0],MK)+tkn(A,mb,ticks[1],MK)+tkn(mb,Cc,ticks[1],MK)+tkn(A,mc,ticks[2],MK)+tkn(mc,B,ticks[2],MK);return{s,ma,mb,mc,G:cen(A,B,Cc)}};
+ const gs=(x0,x1,y0,y1)=>gridSys(x0,x1,y0,y1,8,2,292,214,{fs:14});
+ const pts=(g,arr)=>arr.map(([x,y,n,dx,dy])=>Dt(g.p(x,y),'#C2185B',5)+N(g.p(x,y),n,dx,dy,IN,14)).join('');
+ const F={
+ c1(){const B=P(150,14),A=P(16,214),Cc=P(290,214),m=med3(A,B,Cc,null);return svg(m.s+Dt(m.G,MK,4)+V(A,'A',-10,8)+V(B,'B',0,-12)+V(Cc,'C',10,8)+V(m.mc,'F',-14,-4)+V(m.ma,'D',14,-4)+V(m.mb,'E',0,18)+V(m.G,'Q',16,-6))},
+ c2(){const K=P(50,14),Lp=P(292,70),J=P(18,224),m=med3(J,K,Lp,[1,2,3]);return svg(m.s+Dt(m.G,MK,4)+V(J,'J',-10,8)+V(K,'K',-6,-12)+V(Lp,'L',12,0)+V(m.mc,'R',-14,-4)+V(m.ma,'S',4,-14)+V(m.mb,'T',4,18)+V(m.G,'P',0,-16))},
+ c3(){const g=gs(0,13,0,12);return svg(g.s+pg([g.p(12,1),g.p(6,11.5),g.p(0,4)])+pts(g,[[12,1,'(12, 1)',-6,-14],[6,11.5,'(6, 11.5)',42,4],[0,4,'(0, 4)',26,-12]]))},
+ c4(){const g=gs(-3,5,-1,7);return svg(g.s+pg([g.p(4,0),g.p(-2,4),g.p(0,6)])+pts(g,[[4,0,'A',10,-12],[-2,4,'B',-12,-6],[0,6,'C',10,-8]]))},
+ q1(){const A=P(150,12),Cc=P(20,214),E=P(285,170),m=med3(A,Cc,E,null);return svg(m.s+Dt(m.G,MK,4)+V(A,'A',0,-10)+V(Cc,'C',-12,8)+V(E,'E',12,8)+V(m.mc,'B',-14,-4)+V(m.mb,'F',12,-8)+V(m.ma,'D',0,18)+V(m.G,'P',-14,-8))},
+ q3(){const g=gs(0,8,0,11);let s=g.s+pg([g.p(7,10),g.p(5,2),g.p(3,6)])+pts(g,[[7,10,'(7, 10)',36,0],[5,2,'(5, 2)',32,6],[3,6,'(3, 6)',-30,0]]);s+=`<g class="rev">${Dt(g.p(5,6),PK,6)}${N(g.p(5,6),'(5, 6)',30,-6,PK,15)}</g>`;return svg(s)},
+ q4(){const g=gs(-4,4,-1,8),A=g.p(-3,3),B=g.p(-1,7),Cc=g.p(3,3),H=g.p(-1,5);let s=g.s+pg([A,B,Cc])+pts(g,[[-3,3,'A',-10,10],[-1,7,'B',-12,-6],[3,3,'C',10,10]]);
+  s+=`<g class="rev">${L(B,g.p(-1,3),PK,2,'5 4')}${L(A,add(A,mul(sub(H,A),1.3)),PK,2,'5 4')}${Dt(H,PK,6)}${N(H,'(−1, 5)',-34,-4,PK,15)}</g>`;return svg(s)},
+ q5(){const Sx=P(165,12),Z=P(10,214),U=P(295,160),m=med3(Sx,Z,U,[1,2,3]);return svg(m.s+Dt(m.G,MK,4)+V(Sx,'S',0,-10)+V(Z,'Z',-10,8)+V(U,'U',12,6)+V(m.mc,'Y',-14,-4)+V(m.mb,'T',8,-14)+V(m.ma,'V',0,18)+V(m.G,'J',-4,-16)+N(mid(m.G,U),'9',0,-12)+N(mid(m.G,m.ma),'3',-12,0))},
+ q11(){const g=gs(0,7,0,9);let s=g.s+pg([g.p(0,8),g.p(6,4),g.p(3,0)])+pts(g,[[0,8,'(0, 8)',28,-4],[6,4,'(6, 4)',28,-8],[3,0,'(3, 0)',30,-10]]);s+=`<g class="rev">${Dt(g.p(3,4),PK,6)}${N(g.p(3,4),'(3, 4)',-28,-6,PK,15)}</g>`;return svg(s)},
+ q16(){const K=P(12,140),H=P(292,18),M=P(250,222),m=med3(K,H,M,null),Q=m.G;return svg(m.s+Dt(Q,MK,4)+V(K,'K',-10,0)+V(H,'H',10,-6)+V(M,'M',10,8)+V(m.mc,'J',-6,-14)+V(m.ma,'P',14,0)+V(m.mb,'L',-6,16)+V(Q,'Q',-4,18)+N(mid(K,Q),'7',0,-12)+N(mid(Q,m.mc),'2z',-14,-4)+N(mid(Q,H),'y',-10,-8)+N(mid(Q,m.ma),'2x − 6',-6,-14)+N(mid(Q,m.mb),'3',-10,10)+N(mid(Q,M),'4',12,4))},
+ q17(){const A=P(20,30),D=P(290,30),Cc=P(170,30),E=P(170,214),B=add(A,mul(sub(E,A),.62));return svg(pg([A,E,D])+S(Cc,E)+S(Cc,B)+RA(Cc,A,E)+V(A,'A',-10,-8)+V(D,'D',10,-8)+V(Cc,'C',0,-14)+V(E,'E',0,18)+V(B,'B',-14,4)+N(Cc,'2',-22,26)+N(Cc,'1',-7,40))},
+ q18(){const J=P(20,205),K=P(280,205),Lp=P(150,30),M=P(150,205);return svg(pg([J,Lp,K])+S(Lp,M)+V(J,'J',-10,8)+V(K,'K',10,8)+V(Lp,'L',0,-12)+V(M,'M',0,18))},
+ q27(){const A=P(12,200),E=P(292,190),Cc=P(150,30),m=med3(A,Cc,E,[3,2,1]);return svg(m.s+Dt(m.G,MK,4)+V(A,'A',-10,8)+V(E,'E',10,8)+V(Cc,'C',0,-12)+V(m.mc,'B',-14,-4)+V(m.ma,'D',12,-6)+V(m.mb,'F',0,18)+V(m.G,'P',-6,-14))},
+ t1(){const A=P(70,20),Lf=P(20,210),R=P(290,210),E=P(70,210);return svg(pg([A,Lf,R],IN)+S(A,E,IN)+RA(E,R,A)+V(A,'A',0,-10)+V(E,'E',0,18))},
+ t2(){const A=P(120,20),B=P(20,210),Cc=P(290,210),F2=P(120,210);return svg(pg([A,B,Cc],IN)+L(A,P(60,210),'#9AA9B8',2,'5 4')+L(A,P(200,210),'#9AA9B8',2,'5 4')+L(A,P(250,210),'#9AA9B8',2,'5 4')+`<g class="rev">${L(A,F2,PK,3)}${ra(F2,sub(Cc,F2),A,PK,11)}</g>`+V(A,'A',0,-10)+N(P(150,150),'؟',0,0,MK,30))},
+ t3(){const Dd=P(250,14),E=P(20,180),G=P(230,222),Lp=mid(Dd,E);return svg(pg([Dd,E,G],'#D04848')+S(G,Lp,BL,2)+tkn(Dd,Lp,1,MK)+tkn(Lp,E,1,MK)+lbl(Lp,Dd,'2x + 1',IN,18,G)+lbl(E,Lp,'3x − 2',IN,18,G)+V(Dd,'D',10,-6)+V(E,'E',-10,4)+V(G,'G',10,8)+V(Lp,'L',-14,-6))},
+ t4(){const A=P(150,14),Cc=P(20,214),B=P(280,214),m=med3(A,Cc,B,null,'#D04848');return svg(pg([A,Cc,B],'#D04848')+S(A,m.ma,BL,2.4)+L(B,m.mb,BL,2,'6 4')+L(Cc,m.mc,BL,2,'6 4')+Dt(m.G,MK,4)+N(mid(m.G,m.ma),'3',-12,0)+V(A,'A',0,-10)+V(Cc,'C',-12,6)+V(B,'B',12,6)+V(m.ma,'T',0,18)+V(m.G,'F',14,-8))},
+ t5(){const A=P(110,14),B=P(20,214),Cc=P(280,214),Fp=mid(B,Cc),D=cen(A,B,Cc);return svg(pg([A,B,Cc],'#9AA9B8')+L(A,D,'#D04848',4)+L(D,Fp,'#5E9E8C',4)+Dt(D,'#4A73A0',5)+V(A,'A',0,-10)+V(B,'B',-12,6)+V(Cc,'C',12,6)+V(Fp,'F',0,18)+V(D,'D',-14,-4))},
+ t6(){const B=P(150,24),A=P(30,206),Cc=P(270,206),M=P(150,206);return svg(pg([A,B,Cc],'#D04848')+S(B,M,'#D04848',2.4)+RA(M,Cc,B)+lbl(B,A,'10',IN,16,Cc)+lbl(B,Cc,'10',IN,16,A)+N(mid(B,M),'8',12,0)+V(A,'A',-10,8)+V(B,'B',0,-12)+V(Cc,'C',10,8))},
+ t7(){const B=P(110,14),A=P(16,214),Cc=P(290,214),H=orth(A,B,Cc);let s=pg([A,B,Cc]);[[A,B,Cc],[B,Cc,A],[Cc,A,B]].forEach(([Vx,p,q])=>{const Ft=foot(Vx,p,q);s+=S(Vx,Ft,BL,2)+RA(Ft,q,Vx)});return svg(s+Dt(H,IN,4)+V(H,'S',12,-8)+V(A,'A',-10,8)+V(B,'B',0,-12)+V(Cc,'C',10,8))}
+ };
+ const PQ={
+  1:{lab:'1–2',wide:1,q:'إذا كانت النقطة P مركز △ACE ، PF = 6 ، AD = 15 ، فأوجدي كل طول مما يأتي:',f:'q1',p:[{l:'1',t:'PC',a:12,w:'CF قطعة متوسطة و P مركز المثلث ⟹ PC = 2 PF = 2(6) = 12'},{l:'2',t:'AP',a:10,w:'AP = (2/3) AD = (2/3)(15) = 10'}]},
+  3:{q:'<b>تصميم داخلي:</b> بالعودة إلى فقرة «لماذا؟»، إذا كانت إحداثيات رؤوس المثلث عند النقاط (7 , 10) ، (5 , 2) ، (3 , 6) ، فعند أي نقطة سيوضع عمود الدعامة؟',f:'q3',wide:1,p:[{t:'x =',a:5,w:'منتصف الضلع الواصل بين (3 , 6) و (7 , 10) هو (5 , 8) ، والقطعة المتوسطة من (5 , 2) رأسية طولها 6 ⟹ المركز يبعد (2/3)(6) = 4 عن (5 , 2)'},{t:'y =',a:6,w:'المركز (5 , 2 + 4) = (5 , 6)'}]},
+  4:{q:'<b>هندسة إحداثية:</b> أوجدي إحداثيات ملتقى ارتفاعات △ABC الذي رؤوسه A(−3 , 3) ، B(−1 , 7) ، C(3 , 3)',f:'q4',wide:1,p:[{t:'x =',a:-1,w:'AC أفقية ⟹ الارتفاع من B رأسي: x = −1'},{t:'y =',a:5,w:'ميل BC = −1 ⟹ الارتفاع من A ميله 1: y = x + 6 ⟹ عند x = −1 يكون y = 5 ⟹ (−1 , 5)'}]},
+  5:{lab:'5–10',q:'في △SZU ، إذا كان ZT = 18 ، فأوجدي كل طول مما يأتي:',f:'q5',wide:1,p:[{l:'5',t:'YJ',a:4.5,w:'JU = 9 ⟹ YJ = (1/2) JU = 4.5'},{l:'6',t:'SJ',a:6,w:'JV = 3 ⟹ SJ = 2 JV = 6'},{l:'7',t:'YU',a:13.5,w:'YU = YJ + JU = 4.5 + 9 = 13.5'},{l:'8',t:'SV',a:9,w:'SV = SJ + JV = 6 + 3 = 9'},{l:'9',t:'JT',a:6,w:'JT = (1/3) ZT = (1/3)(18) = 6'},{l:'10',t:'ZJ',a:12,w:'ZJ = (2/3) ZT = (2/3)(18) = 12'}]},
+  11:{q:'<b>تصميم داخلي:</b> صنعت كوثر لوحة مثلثة الشكل لتضع عليها صور معالم مشهورة، وأرادت أن تعلّقها في سقف حجرتها على أن تكون موازية له. فعند أي نقطة يجب أن تثبّت الخيط؟',f:'q11',p:[{t:'x =',a:3,w:'منتصف الضلع بين (0 , 8) و (6 , 4) هو (3 , 6) ، والقطعة المتوسطة من (3 , 0) رأسية طولها 6'},{t:'y =',a:4,w:'المركز يبعد (2/3)(6) = 4 عن (3 , 0) ⟹ (3 , 4)'}]},
+  16:{q:'<b>جبر:</b> في الشكل المجاور، إذا كانت J , P , L نقاط منتصفات KH , HM , MK على الترتيب، فأوجدي قيمة كلٍّ من x , y , z',f:'q16',p:[{t:'x =',a:4.75,w:'KQ = 2 QP ⟹ 7 = 2(2x − 6) ⟹ 4x = 19 ⟹ x = 4.75'},{t:'y =',a:6,w:'HQ = 2 QL ⟹ y = 2(3) = 6'},{t:'z =',a:1,w:'MQ = 2 QJ ⟹ 4 = 2(2z) ⟹ z = 1'}]},
+  17:{q:'<b>جبر:</b> في الشكل المجاور، إذا كانت EC ارتفاعًا لـ △AED ، m∠1 = (2x + 7)° ، m∠2 = (3x + 13)° ، فأوجدي كلًّا من m∠1 , m∠2',f:'q17',wide:1,p:[{t:'x =',a:14,w:'EC ⊥ AD ⟹ m∠1 + m∠2 = 90 ⟹ 5x + 20 = 90 ⟹ x = 14'},{t:'m∠1 =',a:35,w:'m∠1 = 2(14) + 7 = 35°'},{t:'m∠2 =',a:55,w:'m∠2 = 3(14) + 13 = 55°'}]},
+  18:{lab:'18–21',q:'في الشكل المجاور، حدّدي ما إذا كانت LM عمودًا منصفًا، أو قطعة متوسطة، أو ارتفاعًا لـ △JKL في كل حالة مما يأتي:',f:'q18',wide:1,lng:1,p:[{l:'18',t:'LM ⊥ JK',o:['عمود منصف','قطعة متوسطة','ارتفاع'],k:2,w:'LM نازلة من الرأس L وعمودية على JK ⟹ ارتفاع'},{l:'19',t:'△JLM ≅ △KLM',o:['عمود منصف','قطعة متوسطة','ارتفاع'],k:0,w:'من التطابق: JM ≅ KM ، و∠LMJ ≅ ∠LMK وهما متجاورتان على مستقيم ⟹ قائمتان ⟹ LM عمود منصف (وهي أيضًا قطعة متوسطة وارتفاع)'},{l:'20',t:'JM ≅ KM',o:['عمود منصف','قطعة متوسطة','ارتفاع'],k:1,w:'M منتصف JK ⟹ LM قطعة متوسطة'},{l:'21',t:'LM ⊥ JK , JL ≅ KL',o:['عمود منصف','قطعة متوسطة','ارتفاع'],k:0,w:'المثلث متطابق الضلعين والارتفاع من الرأس ينصّف القاعدة ⟹ LM عمود منصف (وهي أيضًا قطعة متوسطة وارتفاع)'}]},
+  27:{q:'<b>اكتشفي الخطأ:</b> قال صفوان: إن (2/3)AP = AD في الشكل المجاور. ولكن عبدالكريم لم يوافقه في ذلك، فأيهما كانت إجابته صحيحة؟ وضّحي إجابتك.',f:'q27',wide:1,lng:1,p:[{o:['صفوان','عبدالكريم'],k:1,w:'عبدالكريم محق: P مركز المثلث فيبعد عن الرأس ثُلثَي القطعة المتوسطة ⟹ AP = (2/3) AD وليس (2/3)AP = AD'}]},
+  t1:{q:'في الشكل المقابل ماذا تمثّل AE ؟',f:'t1',lng:1,p:[{o:['منصف زاوية','عمود منصف لضلع','قطعة متوسطة','ارتفاع'],k:3,abcd:1,w:'AE نازلة من الرأس A وعمودية على الضلع المقابل ⟹ ارتفاع'}]},
+  t2:{q:'أيّ مما يأتي أفضل وصف لأقصر مسافة من أحد رؤوس المثلث إلى الضلع المقابل له؟',f:'t2',lng:1,p:[{o:['منصف زاوية','عمود منصف','قطعة متوسطة','ارتفاع'],k:3,abcd:1,w:'أقصر مسافة من نقطة إلى مستقيم هي العمود عليه ⟹ الارتفاع'}]},
+  t3:{q:'إذا كانت GL قطعة متوسطة في المثلث △DGE ، فأوجدي DE',f:'t3',p:[{o:['3','7','10','14'],k:3,abcd:1,w:'L منتصف DE ⟹ 2x + 1 = 3x − 2 ⟹ x = 3 ⟹ DL = 7 ⟹ DE = 14'}]},
+  t4:{q:'في الشكل المقابل، إذا كان F مركز △ABC ، FT = 3 ، فما طول AF ؟',f:'t4',p:[{o:['12','9','6','4'],k:2,abcd:1,w:'AF = 2 FT = 2(3) = 6'}]},
+  t5:{q:'في الشكل المقابل، إذا كان D مركز △ABC ، AF = 12 ، فإن DA = …',f:'t5',p:[{o:['6','8','10','12'],k:1,abcd:1,w:'DA = (2/3) AF = (2/3)(12) = 8'}]},
+  t6:{q:'أوجدي طول AC في الشكل المقابل',f:'t6',p:[{o:['6','8','10','12'],k:3,abcd:1,w:'الارتفاع في المثلث المتطابق الضلعين ينصّف القاعدة: √(10² − 8²) = 6 ⟹ AC = 12'}]},
+  t7:{q:'من الشكل المقابل تُسمّى النقطة S :',f:'t7',lng:1,p:[{o:['مركز المثلث','ملتقى الارتفاعات','مركز الدائرة الخارجية','مركز الدائرة الداخلية'],k:1,abcd:1,w:'S نقطة تلاقي الارتفاعات ⟹ ملتقى الارتفاعات'}]}
+ };
+ document.querySelectorAll('[data-f]').forEach(el=>{el.innerHTML=F[el.dataset.f]()});
+ const AL=['A','B','C','D'];
+ document.querySelectorAll('.pgrid').forEach(box=>{box.innerHTML=box.dataset.pq.split(',').map(id=>{const q=PQ[id],lab=q.lab||(/^t/.test(id)?'سؤال '+id.slice(1):id);
+   const parts=q.p.map((p,j)=>{const head=(p.l?`<span class="qn">${p.l}</span>`:'')+(p.t?`<span class="pt"><bdi dir="ltr">${p.t}</bdi></span>`:'');
+    if(p.o)return `<div class="pp" data-j="${j}">${head}<div class="${p.abcd?'abcd':'ab2'}">${p.o.map((o,i)=>`<button data-i="${i}">${p.abcd?`<b>${AL[i]}</b> `:''}<span>${o}</span></button>`).join('')}</div><span class="fb"></span></div>`;
+    return `<div class="pp num" data-j="${j}">${head}<input inputmode="decimal" aria-label="الإجابة"><button class="btn solid">تحقق</button><span class="fb"></span></div>`}).join('');
+   return `<article class="pq${q.wide?' wide':''}${q.lng?' lng':''}" data-id="${id}"><div class="pqh"><span class="qn">${lab}</span><p>${q.q}</p></div><div class="pqb">${F[q.f]()}<div class="pqa">${parts}<button class="sol" type="button">عرض الحل</button><div class="why"></div></div></div></article>`}).join('');
+  iso(box);
+  box.querySelectorAll('.pq').forEach(card=>{const q=PQ[card.dataset.id],why=card.querySelector('.why');
+   const done=()=>{if(card.querySelectorAll('.pp:not(.ok)').length===0)card.classList.add('done')};
+   const fb=(pp,ok)=>{const f=pp.querySelector('.fb'),p=q.p[+pp.dataset.j];pp.classList.remove('ok','no');void pp.offsetWidth;pp.classList.add(ok?'ok':'no');f.textContent=ok?'صحيح! '+p.w:'حاولي مرة أخرى';iso(f);if(ok)done()};
+   card.querySelectorAll('.pp.num').forEach(pp=>{const i=pp.querySelector('input'),go=()=>{const v=num(i.value);if(isNaN(v)){pp.querySelector('.fb').textContent='اكتبي عددًا';return}fb(pp,Math.abs(v-q.p[+pp.dataset.j].a)<0.06)};pp.querySelector('button').addEventListener('click',go);i.addEventListener('keydown',e=>{if(e.key==='Enter')go()})});
+   card.querySelectorAll('.pp:not(.num) button').forEach(b=>b.addEventListener('click',()=>{const pp=b.closest('.pp'),ok=+b.dataset.i===q.p[+pp.dataset.j].k;pp.querySelectorAll('button').forEach(x=>x.classList.remove('right','wrong'));void b.offsetWidth;b.classList.add(ok?'right':'wrong');fb(pp,ok)}));
+   card.querySelector('.sol').addEventListener('click',()=>{const on=card.classList.toggle('showsol');why.innerHTML=on?q.p.map(p=>`<div>${p.l?`<b>${p.l})</b> `:''}${p.w}</div>`).join(''):'';if(on){iso(why);card.classList.add('done')}})});
+ });}
+
+{const v=document.getElementById('vid'),b=document.getElementById('vbig'),set=on=>{v.classList.toggle('big',on);b.textContent=on?'✕ تصغير':'⛶ تكبير الفيديو'};
+ b.addEventListener('click',()=>set(!v.classList.contains('big')));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&v.classList.contains('big')){e.stopPropagation();set(false)}},true);
+ document.getElementById('vd').addEventListener('play',()=>set(true));}
+
+const G=[{n:'مجموعة الخوارزمي',c:'#6E8FB0'},{n:'مجموعة ابن الهيثم',c:'#D97757'},{n:'مجموعة البيروني',c:'#5E9E8C'},{n:'مجموعة ثابت بن قرة',c:'#C9A43A'}];
+const Q=[
+ {q:'Q مركز △ABC ، و BE قطعة متوسطة طولها 12. ما طول BQ؟',o:['4','6','8','9'],a:2,w:'BQ = (2/3)(12) = 8'},
+ {q:'P مركز △JKL ، و KT قطعة متوسطة، PT = 5. ما طول KT؟',o:['10','15','7.5','20'],a:1,w:'PT = (1/3) KT ⟹ KT = 3(5) = 15'},
+ {q:'P مركز المثلث، و AK قطعة متوسطة، AP = 14. ما طول PK؟',o:['7','14','21','28'],a:0,w:'AP = 2 PK ⟹ PK = 7'},
+ {q:'GL قطعة متوسطة في △DGE ، DL = x + 5 ، LE = 2x − 1. ما قيمة x؟',o:['4','6','9','11'],a:1,w:'L منتصف DE ⟹ x + 5 = 2x − 1 ⟹ x = 6'},
+ {q:'مركز المثلث يقع دائمًا:',o:['خارج المثلث','داخل المثلث','على أحد الأضلاع','عند أحد الرؤوس'],a:1,w:'القطع المتوسطة كلها داخل المثلث، فتتلاقى داخله.'},
+ {q:'تتلاقى المستقيمات التي تحوي ارتفاعات المثلث في نقطة تُسمّى:',o:['مركز المثلث','ملتقى الارتفاعات','مركز الدائرة الخارجية','مركز الدائرة الداخلية'],a:1,w:'نقطة تلاقي الارتفاعات هي ملتقى الارتفاعات.'},
+ {q:'يقع ملتقى الارتفاعات خارج المثلث عندما يكون المثلث:',o:['حاد الزوايا','قائم الزاوية','منفرج الزاوية','متطابق الأضلاع'],a:2,w:'في المنفرج يقع خارجه، وفي القائم عند رأس الزاوية القائمة.'},
+ {q:'في المثلث القائم الزاوية يقع ملتقى الارتفاعات:',o:['داخل المثلث','عند رأس الزاوية القائمة','على منتصف الوتر','خارج المثلث'],a:1,w:'ضلعا القائمة ارتفاعان، فيتلاقيان عند رأس القائمة.'},
+ {q:'ميل الضلع المقابل لأحد الرؤوس يساوي 2. ما ميل الارتفاع من هذا الرأس؟',o:['2','−2','1/2','−1/2'],a:3,w:'الارتفاع عمودي على الضلع ⟹ ميله مقلوب الميل بإشارة مخالفة = −1/2'},
+ {q:'أقصر مسافة من رأس المثلث إلى المستقيم الذي يحوي الضلع المقابل هي:',o:['القطعة المتوسطة','منصف الزاوية','الارتفاع','العمود المنصف'],a:2,w:'العمود هو أقصر مسافة من نقطة إلى مستقيم.'}];
+let db=null,net=false,round=1,ans={},group=null;
+const st=document.getElementById('st'),grpEl=document.getElementById('groups'),pqs=document.getElementById('pqs'),busy=new Set();
+const pageUrl=()=>ART_URL||location.href.split('#')[0];
+grpEl.innerHTML=G.map((g,i)=>`<div class="grp" style="--c:${g.c}"><h3>${g.n}</h3><div class="qr" id="qr${i}" aria-label="رمز الاستجابة السريعة لـ ${g.n}"></div><div class="score"><span class="big" id="sc${i}">0</span><span class="rank" id="rk${i}"></span></div><div class="bar"><i id="br${i}" style="width:0"></i></div><div class="dots" id="dt${i}">${Q.map(()=>'<s></s>').join('')}</div><span class="rank" id="pr${i}">أجابت عن 0 من ${Q.length}</span></div>`).join('');
+const makeQR=()=>{if(!window.QRCode){setTimeout(makeQR,300);return}G.forEach((g,i)=>{const el=document.getElementById('qr'+i);el.innerHTML='';new QRCode(el,{text:pageUrl()+'#group-'+(i+1),width:190,height:190,correctLevel:QRCode.CorrectLevel.M})})};
+const cur=()=>Object.values(ans).filter(a=>a.r===round);
+function board(){const c=cur(),sc=G.map((_,g)=>c.filter(a=>a.g===g&&a.ok).length*10),ord=[...sc].sort((a,b)=>b-a);
+ G.forEach((_,g)=>{const mine=c.filter(a=>a.g===g);document.getElementById('sc'+g).textContent=sc[g];document.getElementById('br'+g).style.width=(mine.length/Q.length*100)+'%';
+  document.getElementById('rk'+g).textContent=sc[g]>0?'المركز '+(ord.indexOf(sc[g])+1):'';document.getElementById('pr'+g).textContent='أجابت عن '+mine.length+' من '+Q.length;
+  [...document.getElementById('dt'+g).children].forEach((s,q)=>{const a=mine.find(x=>x.q===q);s.className=a?(a.ok?'y':'n'):''})});
+ if(group!=null)play()}
+function play(){const g=G[group];document.getElementById('phead').style.setProperty('--c',g.c);document.getElementById('pname').textContent=g.n;
+ const mine=cur().filter(a=>a.g===group);document.getElementById('pprog').textContent='النقاط: '+mine.filter(a=>a.ok).length*10+' — أجبتنّ عن '+mine.length+' من '+Q.length;
+ pqs.innerHTML=Q.map((q,i)=>{const a=mine.find(x=>x.q===i);return `<div class="qcard"><div class="qt">س${i+1}: ${q.q}</div><div class="opts">${q.o.map((o,j)=>{let cl='';if(a){if(j===q.a)cl='right';else if(j===a.c)cl='wrong'}return `<button class="opt ${cl}" data-q="${i}" data-c="${j}" ${a?'disabled':''}><span class="lt">${'أبجد'[j]}</span><span>${o}</span></button>`}).join('')}</div>${a?`<div class="why2">${a.ok?'صحيح':'خطأ'} — ${q.w}</div>`:''}</div>`}).join('');iso(pqs)}
+pqs.addEventListener('click',async e=>{const b=e.target.closest('button[data-q]');if(!b||b.disabled)return;const q=+b.dataset.q,c=+b.dataset.c,id=`r${round}-g${group}-q${q}`;if(ans[id]||busy.has(id))return;
+ const rec={r:round,g:group,q,c,ok:c===Q[q].a,t:Date.now()};busy.add(id);
+ ans[id]=rec;busy.delete(id);board()});
+const nr=document.getElementById('newRound');let arm=null;
+nr.addEventListener('click',()=>{if(!arm){nr.textContent='اضغطي مجددًا للتأكيد';arm=setTimeout(()=>{arm=null;nr.textContent='جولة جديدة'},3500);return}clearTimeout(arm);arm=null;nr.textContent='جولة جديدة';round=round+1;board()});
+st.textContent='وضع الجهاز الواحد: النتائج على هذا الجهاز فقط.';document.getElementById('pst').textContent='وضع الجهاز الواحد';
+
+const stage=document.getElementById('stage'),SL=[...document.querySelectorAll('.slide')],STN=['التهيئة','القطع المتوسطة','الارتفاعات','تدرب','الربط والتلخيص','التحدي','الختام'];
+let ci=0;
+const idx=id=>Math.max(0,SL.findIndex(s=>s.dataset.id===id));
+function go(i,push=true){i=Math.max(0,Math.min(SL.length-1,i));const vd=document.getElementById('vd');if(SL[ci]!==SL[i]&&vd){vd.pause();const vb=document.getElementById('vid');if(vb&&vb.classList.contains('big'))document.getElementById('vbig').click()}
+ SL[ci].classList.remove('cur');ci=i;const s=SL[i];s.classList.add('cur');
+ const cover=s.classList.contains('cover'),g=s.dataset.g;
+ document.getElementById('top').style.display=cover?'none':'';document.getElementById('bot').style.display=cover?'none':'';
+ document.getElementById('ttl').textContent=s.dataset.title;
+ const gl=document.getElementById('goals');gl.style.display=g&&!cover?'':'none';s.classList.toggle('nogoal',!g);
+ document.getElementById('g1').className='gl '+(g==='1'?'on':'done');document.getElementById('g2').className='gl '+(g==='2'?'on':'');
+ const k=+(s.dataset.st??-1);document.getElementById('stations').innerHTML=STN.map((n,j)=>`<span class="stn ${j<k?'done':j===k?'on':''}">${n}</span>`).join('');
+ document.getElementById('cnt').textContent=i+' / '+(SL.length-1);document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===SL.length-1;
+ s.querySelectorAll('.rise,.draw,.pop').forEach(el=>{el.style.animation='none';void el.offsetWidth;el.style.animation=''});
+ if(push&&location.hash!=='#'+s.dataset.id)history.replaceState(null,'','#'+s.dataset.id);}
+function scale(){const vw=document.documentElement.clientWidth||innerWidth,ih=document.documentElement.clientHeight||innerHeight,s=Math.min(vw/1600,ih/900);stage.style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',scale);document.addEventListener('fullscreenchange',()=>setTimeout(scale,80));
+document.getElementById('prev').addEventListener('click',()=>go(ci-1));document.getElementById('next').addEventListener('click',()=>go(ci+1));
+const fs=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+document.getElementById('bFs').addEventListener('click',fs);
+const menu=document.getElementById('menu'),ml=document.getElementById('ml');
+const openMenu=()=>{let h='',last=-2;SL.forEach((s,i)=>{const k=s.dataset.st==null?-1:+s.dataset.st;if(k!==last){h+=`<h3>${k<0?'البداية':STN[k]}</h3>`;last=k}h+=`<button class="${i===ci?'cur':''}" data-to="${i}">${i}. ${s.dataset.title}</button>`});ml.innerHTML=h;menu.classList.add('on')};
+document.getElementById('bMenu').addEventListener('click',openMenu);
+stage.addEventListener('click',e=>{const b=e.target.closest('button,img[data-zoom]');if(!b)return;
+ if(b.dataset.go)go(idx(b.dataset.go));else if('menu' in b.dataset)openMenu();else if('fs' in b.dataset)fs();
+ else if(b.dataset.to!=null){menu.classList.remove('on');go(+b.dataset.to)}else if('close' in b.dataset)menu.classList.remove('on');
+ else if('zoom' in b.dataset){const z=document.getElementById('zoom');z.querySelector('img').src=b.src;z.querySelector('img').alt=b.alt;z.classList.add('on')}});
+document.getElementById('zoom').addEventListener('click',e=>e.currentTarget.classList.remove('on'));
+menu.addEventListener('click',e=>{if(e.target===menu)menu.classList.remove('on')});
+addEventListener('keydown',e=>{if(document.documentElement.classList.contains('stu'))return;if(e.target.closest&&e.target.closest('input'))return;
+ if(e.key==='Escape'){menu.classList.remove('on');document.getElementById('zoom').classList.remove('on');return}
+ if(menu.classList.contains('on'))return;
+ if(e.key==='ArrowLeft'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(ci+1)}else if(e.key==='ArrowRight'||e.key==='PageUp'){e.preventDefault();go(ci-1)}});
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{const c=SL[ci];if(!c.classList.contains('cover')||document.hidden)return;c.querySelectorAll('.disc .draw,.disc .pop').forEach(el=>{el.style.animation='none';void el.getBoundingClientRect();el.style.animation=''})},9000);
+function route(){const m=location.hash.match(/^#group-([1-4])$/);
+ if(m){group=+m[1]-1;document.documentElement.classList.add('stu');play();scrollTo(0,0);return}
+ group=null;document.documentElement.classList.remove('stu');const id=location.hash.slice(1);go(id?idx(id):ci,false)}
+addEventListener('hashchange',route);
+scale();board();makeQR();iso(stage);route();
+}
+</script>
+</body>
+</html>
