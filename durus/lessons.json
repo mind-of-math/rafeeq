@@ -304,13 +304,13 @@
  {
   "id": "g3-4-2",
   "num": "4-2",
-  "type": "page",
+  "type": "link",
   "title": "القطوع الناقصة والدوائر",
   "grade": "الثالث الثانوي",
   "chapter": "الفصل 4: القطوع المخروطية",
   "term": "1",
-  "path": "ellipses-4-2/",
-  "worksheets": []
+  "worksheets": [],
+  "url": "https://ellipses-4-2.vercel.app/"
  },
  {
   "id": "g3-4-2-lab",
