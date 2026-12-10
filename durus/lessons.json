@@ -245,5 +245,82 @@
   "slides": 47,
   "mb": 4.7,
   "worksheets": []
+ },
+ {
+  "id": "g1-3-2-web",
+  "num": "3-2",
+  "type": "link",
+  "title": "زوايا المثلثات (عرض تفاعلي)",
+  "grade": "الأول الثانوي",
+  "chapter": "الفصل 3: المثلثات المتطابقة",
+  "term": "1",
+  "url": "https://lesson-3-2-angles-of-triangles.vercel.app/",
+  "worksheets": []
+ },
+ {
+  "id": "g1-3-7",
+  "num": "3-7",
+  "type": "link",
+  "title": "المثلثات والبرهان الإحداثي",
+  "grade": "الأول الثانوي",
+  "chapter": "الفصل 3: المثلثات المتطابقة",
+  "term": "1",
+  "url": "https://lesson-3-7-coordinate-proof.vercel.app/",
+  "worksheets": []
+ },
+ {
+  "id": "g1-ch3-review",
+  "num": "مراجعة",
+  "type": "link",
+  "title": "مراجعة الفصل الثالث",
+  "grade": "الأول الثانوي",
+  "chapter": "الفصل 3: المثلثات المتطابقة",
+  "term": "1",
+  "url": "https://review-ch3-first.vercel.app/",
+  "worksheets": []
+ },
+ {
+  "id": "g1-4-2",
+  "num": "4-2",
+  "type": "link",
+  "title": "القطع المتوسطة والارتفاعات في المثلث",
+  "grade": "الأول الثانوي",
+  "chapter": "الفصل 4: العلاقات في المثلث",
+  "term": "1",
+  "url": "https://mind-of-math.github.io/rafeeq/medians/",
+  "worksheets": []
+ },
+ {
+  "id": "g3-ch3-review",
+  "num": "مراجعة",
+  "type": "link",
+  "title": "مراجعة الفصل الثالث",
+  "grade": "الثالث الثانوي",
+  "chapter": "الفصل 3: المتطابقات والمعادلات المثلثية",
+  "term": "1",
+  "url": "https://review-ch3-third.vercel.app/",
+  "worksheets": []
+ },
+ {
+  "id": "g3-4-2",
+  "num": "4-2",
+  "type": "page",
+  "title": "القطوع الناقصة والدوائر",
+  "grade": "الثالث الثانوي",
+  "chapter": "الفصل 4: القطوع المخروطية",
+  "term": "1",
+  "path": "ellipses-4-2/",
+  "worksheets": []
+ },
+ {
+  "id": "g3-4-2-lab",
+  "num": "4-2",
+  "type": "link",
+  "title": "مختبر القطع الناقص (نشاط)",
+  "grade": "الثالث الثانوي",
+  "chapter": "الفصل 4: القطوع المخروطية",
+  "term": "1",
+  "url": "https://mind-of-math.github.io/rafeeq/lab/ellipse/",
+  "worksheets": []
  }
 ]
