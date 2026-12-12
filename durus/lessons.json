@@ -344,5 +344,27 @@
   "term": "1",
   "url": "https://claude.ai/artifact/4DJwjvFK3ekyUQaKvTCX1F",
   "worksheets": []
+ },
+ {
+  "id": "g1-4-3",
+  "num": "4-3",
+  "type": "link",
+  "title": "المتباينات في المثلث",
+  "grade": "الأول الثانوي",
+  "chapter": "الفصل 4: العلاقات في المثلث",
+  "term": "1",
+  "url": "https://claude.ai/artifact/Nd1MqYxAiMN1ZsZkti8q1D",
+  "worksheets": []
+ },
+ {
+  "id": "g3-4-3",
+  "num": "4-3",
+  "type": "link",
+  "title": "القطوع الزائدة",
+  "grade": "الثالث الثانوي",
+  "chapter": "الفصل 4: القطوع المخروطية",
+  "term": "1",
+  "url": "https://hyperbolas-4-3.vercel.app/",
+  "worksheets": []
  }
 ]
