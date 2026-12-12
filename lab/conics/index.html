@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر تمييز القطوع المخروطية</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=STIX+Two+Text:ital,wght@1,500;1,700&display=swap">
+<style>
+/* مختبر الدرس 4-4 — ألوان العرض: كحلي #324E90 ، أزرق #53A2C7 ، ليموني #CFD661 ، أصفر فاتح #FBFDD8 */
+:root{color-scheme:light dark;--bg:light-dark(#FBFCF2,#121c38);--card:light-dark(#FFFFFF,#1b2850);--ink:light-dark(#1D2B4F,#EEF3FA);--soft:light-dark(#55627F,#B5C3D8);--line:light-dark(#DDE3C2,#34457a);--deep:#324E90;--blue:#2F7FA6;--sky:#53A2C7;--lime:#CFD661;--pale:#FBFDD8;--grid:light-dark(#E6ECF1,#26345e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Tajawal,Tahoma,sans-serif;overflow-x:clip}
+.m{font-family:'STIX Two Text','Times New Roman',serif;font-style:italic;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+button,input{font:inherit}
+[hidden]{display:none!important}
+.top{background:var(--deep);color:#fff;padding:22px max(4vw,16px) 26px;position:relative;overflow:hidden}
+.top h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.15;font-weight:800}
+.top p{margin:6px 0 0;color:var(--pale);font-size:18px}
+.tag{display:inline-block;background:var(--lime);color:#1D2B4F;border-radius:30px;padding:2px 16px;font-weight:800;font-size:15px;margin-bottom:8px}
+.deco{position:absolute;left:4vw;top:50%;width:220px;height:130px;margin-top:-65px;opacity:.9}
+@media(max-width:700px){.deco{display:none}}
+.tabs{display:flex;gap:10px;padding:16px max(4vw,16px) 0;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:30px;padding:10px 22px;font-weight:800;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;padding:18px max(4vw,16px) 30px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:16px}
+.eq{text-align:center;font-size:clamp(20px,2.6vw,30px);color:var(--deep);padding:4px 0 10px}
+:root[data-theme=dark] .eq{color:var(--pale)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .eq{color:var(--pale)}}
+.plane{position:relative;aspect-ratio:1.25/1;width:100%}
+.plane svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
+h2{font-size:21px;margin:4px 0 10px;color:var(--blue)}
+.sl{display:grid;gap:8px}
+.sl label{display:grid;grid-template-columns:28px 1fr 46px;gap:10px;align-items:center;font-weight:700}
+.sl input{accent-color:var(--blue);width:100%;height:32px}
+.sl output{text-align:center;background:var(--bg);border-radius:12px;padding:2px 6px;font-family:'STIX Two Text',serif;font-style:italic}
+.disc{margin-top:14px;border-radius:18px;padding:12px 14px;background:var(--deep);color:#fff;text-align:center}
+.disc .v{font-size:22px}.disc .t{font-size:26px;font-weight:800;margin-top:4px}
+.disc .n{font-size:15px;color:var(--pale);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:30px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:44px}
+.chip:active{transform:scale(.96)}
+.hint{font-size:15px;color:var(--soft);margin:8px 0 0}
+.chq{font-size:20px;font-weight:700;margin:0 0 6px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.ans button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:14px;font-weight:800;font-size:19px;cursor:pointer;min-height:56px}
+.ans button.ok{background:#5E7A12;border-color:#5E7A12;color:#fff}
+.ans button.no{background:#C0392B;border-color:#C0392B;color:#fff}
+.btn{border:0;border-radius:30px;padding:10px 22px;font-weight:800;cursor:pointer;min-height:44px;background:var(--blue);color:#fff}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.score{font-size:20px;font-weight:800;color:var(--blue)}
+.msg{min-height:30px;font-weight:700;margin-top:10px}
+.row{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center}
+.row input{height:44px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)}
+.star{position:fixed;font-size:26px;pointer-events:none;animation:fly 1.1s ease-out forwards;z-index:9}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<svg class="deco" aria-hidden="true" viewBox="0 0 220 130"><ellipse cx="60" cy="65" rx="45" ry="28" fill="none" stroke="#fff" stroke-width="3"/><circle cx="60" cy="65" r="14" fill="none" stroke="#CFD661" stroke-width="3"/><path d="M120 10 Q 150 120 180 10" fill="none" stroke="#53A2C7" stroke-width="3"/><path d="M200 5 Q 170 65 200 125" fill="none" stroke="#CFD661" stroke-width="3"/></svg>
+<span class="tag">نشاط استكشافي • الدرس <bdi dir="ltr">4-4</bdi></span>
+<h1>مختبر تمييز القطوع المخروطية</h1>
+<p>غيّري المعاملات، وتوقّعي النوع من المميّز قبل أن تنظري إلى الرسم.</p>
+</header>
+<nav class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="lab">🔍 استكشفي</button>
+<button role="tab" aria-selected="false" data-t="ch">🏆 تحدّي التمييز</button>
+</nav>
+
+<section id="lab" class="wrap" role="tabpanel">
+<div class="panel">
+<div class="eq m" id="eq" aria-live="polite"></div>
+<div class="plane"><svg id="sv" aria-label="رسم القطع المخروطي"></svg></div>
+</div>
+<div class="panel">
+<h2>🎛️ معاملات الصورة العامة</h2>
+<div class="sl" id="sl"></div>
+<div class="disc" aria-live="polite"><div class="v m" id="dv"></div><div class="t" id="dt"></div><div class="n" id="dn"></div></div>
+<div class="chips">
+<button class="chip" data-p="circle">⭕ دائرة</button><button class="chip" data-p="ellipse">🥚 قطع ناقص</button>
+<button class="chip" data-p="parabola">🌙 قطع مكافئ</button><button class="chip" data-p="hyperbola">✖️ قطع زائد</button>
+<button class="chip" data-p="rot">🔄 قطع ناقص مُدار</button>
+</div>
+<p class="hint">💡 جرّبي: اجعلي A = C ثم غيّري B. ماذا يحدث للدائرة؟ ومتى يصبح المميّز صفرًا؟</p>
+</div>
+</section>
+
+<section id="ch" class="wrap" role="tabpanel" hidden>
+<div class="panel">
+<div class="eq m" id="ceq"></div>
+<div class="plane"><svg id="csv" aria-label="رسم قطع التحدي يظهر بعد الإجابة"></svg></div>
+</div>
+<div class="panel">
+<label class="row" style="margin-bottom:10px"><b>👥 اسم المجموعة</b><input id="grp" placeholder="مثلًا: مجموعة النجوم"></label>
+<p class="chq">ما نوع القطع المخروطي؟ <span class="score" id="score">⭐ 0</span></p>
+<p class="hint" style="margin-top:0">احسبي المميّز <span class="m">B² − 4AC</span> ثم اختاري. يظهر الرسم بعد الإجابة.</p>
+<div class="ans" id="ans"></div>
+<div class="msg" id="msg" aria-live="polite"></div>
+<div style="display:flex;gap:10px;margin-top:8px"><button class="btn" id="new">🔄 معادلة جديدة</button></div>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const K=['A','B','C','D','E','F'],RG={A:[-4,4],B:[-6,6],C:[-4,4],D:[-10,10],E:[-10,10],F:[-20,20]};
+const st={A:1,B:0,C:4,D:-6,E:0,F:-7};
+const P={circle:{A:1,B:0,C:1,D:-4,E:2,F:-4},ellipse:{A:1,B:0,C:4,D:-6,E:0,F:-7},parabola:{A:0,B:0,C:1,D:-4,E:-2,F:-3},hyperbola:{A:1,B:0,C:-1,D:0,E:0,F:-4},rot:{A:2,B:-2,C:2,D:0,E:0,F:-8}};
+const mn=n=>(n<0?'−':'')+Math.abs(n);
+function eqText(c){
+  const T=[[c.A,'x²'],[c.B,'xy'],[c.C,'y²'],[c.D,'x'],[c.E,'y'],[c.F,'']];let s='';
+  for(const [v,t] of T){if(!v)continue;const a=Math.abs(v),co=(a===1&&t)?'':a;s+=(s?(v<0?' − ':' + '):(v<0?'−':''))+co+t}
+  return (s||'0')+' = 0';
+}
+function kind(c){
+  const d=c.B*c.B-4*c.A*c.C;
+  if(!c.A&&!c.B&&!c.C)return{d,t:'ليست قطعًا مخروطيًا',n:'A و B و C جميعها أصفار: معادلة مستقيم'};
+  if(d===0)return{d,t:'قطع مكافئ',n:c.B?'B ≠ 0 : مُدار':'B = 0 : أفقي أو رأسي'};
+  if(d>0)return{d,t:'قطع زائد',n:c.B?'B ≠ 0 : مُدار':'B = 0 : أفقي أو رأسي'};
+  if(!c.B&&c.A===c.C)return{d,t:'دائرة',n:'B = 0 و A = C'};
+  return{d,t:'قطع ناقص',n:c.B?'B ≠ 0 : مُدار':'B = 0 و A ≠ C'};
+}
+function plot(svg,c,show){
+  const W=svg.clientWidth||600,H=svg.clientHeight||480,R=10,u=Math.min(W,H*1.25)/(2*R),X=x=>W/2+x*u,Y=y=>H/2-y*u;
+  let s='';
+  for(let x=-14;x<=14;x++)s+=`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="${H}" stroke="var(--grid)" stroke-width="1.3"/>`;
+  for(let y=-10;y<=10;y++)s+=`<line x1="0" y1="${Y(y)}" x2="${W}" y2="${Y(y)}" stroke="var(--grid)" stroke-width="1.3"/>`;
+  s+=`<line x1="${X(0)}" y1="0" x2="${X(0)}" y2="${H}" stroke="var(--soft)" stroke-width="2.4"/><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="var(--soft)" stroke-width="2.4"/>`;
+  if(W>420)for(let v=-8;v<=8;v+=2)if(v){s+=`<text x="${X(v)}" y="${Y(0)+17}" font-size="12" fill="var(--soft)" text-anchor="middle">${mn(v)}</text><text x="${X(0)-5}" y="${Y(v)+4}" font-size="12" fill="var(--soft)" text-anchor="end">${mn(v)}</text>`}
+  let found=false;
+  if(show){
+    const f=(x,y)=>c.A*x*x+c.B*x*y+c.C*y*y+c.D*x+c.E*y+c.F;
+    const xa=-W/2/u,xb=W/2/u,ya=-H/2/u,yb=H/2/u,N=150,M=Math.round(N*H/W),dx=(xb-xa)/N,dy=(yb-ya)/M;
+    const g=[];for(let j=0;j<=M;j++){g[j]=[];for(let i=0;i<=N;i++)g[j][i]=f(xa+i*dx,ya+j*dy)}
+    let d='';const L=(a,b)=>a/(a-b);
+    for(let j=0;j<M;j++)for(let i=0;i<N;i++){
+      const v=[g[j][i],g[j][i+1],g[j+1][i+1],g[j+1][i]],x0=xa+i*dx,y0=ya+j*dy,p=[];
+      const E=[[0,1,(t)=>[x0+t*dx,y0]],[1,2,(t)=>[x0+dx,y0+t*dy]],[3,2,(t)=>[x0+t*dx,y0+dy]],[0,3,(t)=>[x0,y0+t*dy]]];
+      for(const [a,b,fn] of E)if((v[a]<0)!==(v[b]<0))p.push(fn(L(v[a],v[b])));
+      if(p.length>=2){found=true;for(let k=0;k+1<p.length;k+=2)d+=`M${X(p[k][0]).toFixed(1)} ${Y(p[k][1]).toFixed(1)}L${X(p[k+1][0]).toFixed(1)} ${Y(p[k+1][1]).toFixed(1)}`}
+    }
+    s+=`<path d="${d}" fill="none" stroke="#2F7FA6" stroke-width="4" stroke-linecap="round"/>`;
+    if(!found)s+=`<text x="${W/2}" y="${H/2-14}" font-size="17" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="Tajawal">لا يوجد منحنى حقيقي لهذه القيم — غيّري F</text>`;
+  } else s+=`<text x="${W/2}" y="${H/2-14}" font-size="40" text-anchor="middle">❓</text>`;
+  svg.innerHTML=s;
+}
+/* ----- المختبر ----- */
+$('sl').innerHTML=K.map(k=>`<label><span class="m">${k}</span><input type="range" id="s${k}" min="${RG[k][0]}" max="${RG[k][1]}" value="${st[k]}" aria-label="المعامل ${k}"><output id="o${k}"></output></label>`).join('');
+function lab(){K.forEach(k=>{st[k]=+$('s'+k).value;$('o'+k).textContent=mn(st[k])});
+  $('eq').textContent=eqText(st);const r=kind(st);
+  $('dv').textContent=`B² − 4AC = (${mn(st.B)})² − 4(${mn(st.A)})(${mn(st.C)}) = ${mn(r.d)}`;$('dt').textContent=r.t;$('dn').textContent=r.n;plot($('sv'),st,true)}
+K.forEach(k=>$('s'+k).addEventListener('input',lab));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=P[b.dataset.p];K.forEach(k=>$('s'+k).value=p[k]);lab()}));
+/* ----- التحدي ----- */
+const TYPES=['قطع مكافئ','دائرة','قطع ناقص','قطع زائد'];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let cq=null,score=0,done=false;
+function gen(){
+  const t=TYPES[ri(0,3)],h=ri(-3,3),k=ri(-3,3);let c;
+  if(t==='دائرة'){const a=ri(1,3),r2=[4,9,16][ri(0,2)];c={A:a,B:0,C:a,D:-2*a*h,E:-2*a*k,F:a*(h*h+k*k-r2)}}
+  else if(t==='قطع ناقص'){let a=ri(1,4),b=ri(1,4);if(a===b)b=a%4+1;const rhs=a*b*[1,4][ri(0,1)];c={A:a,B:0,C:b,D:-2*a*h,E:-2*b*k,F:a*h*h+b*k*k-rhs};if(Math.random()<.25){c.B=ri(1,2)*(Math.random()<.5?-1:1);}}
+  else if(t==='قطع زائد'){const a=ri(1,4),b=ri(1,4),sg=Math.random()<.5?1:-1;c={A:a*sg,B:0,C:-b*sg,D:-2*a*sg*h,E:2*b*sg*k,F:a*sg*h*h-b*sg*k*k-a*b};if(Math.random()<.25){c.B=ri(1,3);}}
+  else{const a=ri(1,3),p=ri(1,4)*(Math.random()<.5?1:-1);if(Math.random()<.5)c={A:a,B:0,C:0,D:-2*a*h,E:-p,F:a*h*h+p*k};else c={A:0,B:0,C:a,D:-p,E:-2*a*k,F:a*k*k+p*h}}
+  const r=kind(c);return r.t===t?c:gen();
+}
+function newQ(){cq=gen();done=false;$('ceq').textContent=eqText(cq);$('msg').textContent='';
+  $('ans').innerHTML=TYPES.map(t=>`<button data-a="${t}">${t}</button>`).join('');
+  document.querySelectorAll('#ans button').forEach(b=>b.addEventListener('click',()=>answer(b)));plot($('csv'),cq,false)}
+function answer(b){if(done)return;const r=kind(cq),ok=b.dataset.a===r.t;b.classList.add(ok?'ok':'no');
+  if(ok){done=true;score++;$('score').textContent='⭐ '+score;const g=$('grp').value.trim();$('msg').textContent=`🎉 أحسنتِ${g?' يا '+g:''}! المميّز = ${mn(r.d)} ⟸ ${r.t}`;plot($('csv'),cq,true);burst(b)}
+  else $('msg').textContent='🔁 احسبي المميّز من جديد: اقرئي A معامل x² و B معامل xy و C معامل y².'}
+function burst(el){const q=el.getBoundingClientRect();for(let i=0;i<14;i++){const s=document.createElement('span');s.className='star';s.textContent=['⭐','✨','💛'][i%3];
+  s.style.left=q.left+q.width/2+'px';s.style.top=q.top+'px';s.style.setProperty('--dx',(Math.random()*300-150)+'px');s.style.setProperty('--dy',(-Math.random()*220-40)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}}
+$('new').addEventListener('click',newQ);
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $('lab').hidden=b.dataset.t!=='lab';$('ch').hidden=b.dataset.t!=='ch';lab();if(cq)plot($('csv'),cq,done)}));
+try{$('grp').value=localStorage.getItem('grp44')||''}catch(e){}
+$('grp').addEventListener('input',()=>{try{localStorage.setItem('grp44',$('grp').value)}catch(e){}});
+new ResizeObserver(()=>{plot($('sv'),st,true);if(cq)plot($('csv'),cq,done)}).observe(document.body);
+lab();newQ();
+}
+</script>
+</body>
+</html>
