@@ -207,6 +207,34 @@ body.stu .mlh { visibility:hidden }
 #tq { bottom:100px }
 .tbar span { width:auto; min-width:44px; max-width:120px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
 #tq { left:96px } #tq .tqo.sub { font-size:17px; padding:9px 16px; background:#fff; color:#4E2350; border:2px solid #E09A1B }
+.sgrp { display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:#FDF3DC; border-radius:14px; padding:8px 10px; margin-bottom:10px; font:700 15px Tajawal,sans-serif; color:#4E2350 }
+.sgrp button { font:700 15px Tajawal,sans-serif; border:2px solid #E09A1B; background:#fff; color:#4E2350; border-radius:20px; padding:6px 12px; cursor:pointer }
+.sgrp button.on { background:#E09A1B; color:#fff }
+.tgm { display:flex; gap:4px; align-items:center; background:#FFFBFC; border-radius:14px; padding:5px 8px; box-shadow:0 8px 20px -10px #000a; font:700 14px Tajawal,sans-serif; color:#4E2350; align-self:flex-start }
+.tgm button { font:700 14px Tajawal,sans-serif; border:0; border-radius:10px; padding:5px 10px; background:#EFE6EC; color:#4E2350; cursor:pointer }
+.tgm button.on { background:#4E2350; color:#fff }
+/* مؤقت النشاط */
+.atm { position:absolute; z-index:6; display:flex; align-items:center; gap:18px; background:#FFFBFC; border:5px solid #4F8F80; border-radius:90px; padding:12px 30px 12px 14px; box-shadow:0 18px 40px -18px #0006; direction:rtl; font-family:Tajawal,system-ui,sans-serif }
+.atm.act { right:95px; top:775px }
+.atm.q { left:50%; top:700px; transform:translateX(-50%) }
+.atm svg, #stm svg { width:110px; height:110px; flex:none; transform:rotate(-90deg) }
+.atb { fill:none; stroke:#EFE6EC; stroke-width:10 }
+.atr { fill:none; stroke:#4F8F80; stroke-width:10; stroke-linecap:round; stroke-dasharray:100 100; transition:stroke-dasharray .25s linear, stroke .4s }
+.atv { display:flex; flex-direction:column; min-width:190px }
+.atv b { font:800 66px/1 Tajawal,sans-serif; color:#2E1F33; direction:ltr; text-align:right; font-variant-numeric:tabular-nums }
+.atv span { font:700 24px Tajawal,sans-serif; color:#4E2350; margin-top:4px }
+.atc { display:flex; gap:8px }
+.atc button { width:58px; height:58px; border-radius:50%; border:0; background:#EFE6EC; color:#4E2350; font:800 26px Tajawal,sans-serif; cursor:pointer }
+.atc button[data-a="go"] { background:#4F8F80; color:#fff; width:68px; height:68px; font-size:30px }
+.atm.warn, #stm.warn { border-color:#D99A3B } .warn .atr { stroke:#D99A3B }
+.atm.end, #stm.end { border-color:#8E5A9B; background:#F4ECF6; animation:atp 1s ease-in-out infinite alternate } .end .atr { stroke:#8E5A9B }
+.end .atv b { font-size:52px; color:#8E5A9B }
+@keyframes atp { to { box-shadow:0 0 0 14px #8E5A9B33 } }
+#stm { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:13; display:none; align-items:center; gap:10px; background:#FFFBFC; border:4px solid #4F8F80; border-radius:50px; padding:4px 18px 4px 6px; direction:rtl; box-shadow:0 10px 26px -10px #000a; font-family:Tajawal,sans-serif }
+#stm.on { display:flex }
+#stm svg { width:58px; height:58px }
+#stm .atv { min-width:110px } #stm .atv b { font-size:34px } #stm .atv span { font-size:14px; margin-top:0 }
+#stm.end .atv b { font-size:26px }
 
 </style></head>
 <body>
@@ -535,7 +563,7 @@ function tslide(){ var s=S[cur]; if(cur===lastT) return; lastT=cur;
   if(sg!==null){ if(sg!==lastSeg){ lastSeg=sg; TM.label=s.getAttribute('data-segl'); tset(parseInt(s.getAttribute('data-segt')),true); } return; }
   lastSeg=null; var t=parseInt(s.getAttribute('data-time')||'0'); if(t>0){ TM.label=''; tset(t,true); } }
 function toast(m){ var d=document.getElementById('tst'); d.textContent=m; d.classList.add('on'); clearTimeout(d._t); d._t=setTimeout(function(){d.classList.remove('on');},6000); }
-window.toast=toast;
+window.toast=toast; window.beep=beep;
 window.curSlide=function(){ return {id:S[cur].id, step:step}; };
 window.goSlide=function(id,st_){ for(var i=0;i<S.length;i++) if(S[i].id===id){ show(i,st_); return; } };
 function next(){ var G=frags(S[cur]); if(step<G.length){ step++; paint(); } else show(cur+1,0); }
@@ -1817,7 +1845,7 @@ module.exports = QRCode;
 
 }};
 window.qrSvg=function(t,px){var Q=R("index"),E=R("QRErrorCorrectLevel");var q=new Q(-1,E.M);q.addData(t);q.make();var n=q.getModuleCount(),d="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))d+="M"+(c+2)+" "+(r+2)+"h1v1h-1z";return "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 "+(n+4)+" "+(n+4)+"\" width=\""+px+"\" height=\""+px+"\" shape-rendering=\"crispEdges\"><rect width=\"100%\" height=\"100%\" fill=\"#fff\"/><path d=\""+d+"\" fill=\"#000\"/></svg>";};})();</script>
-<script>var LESSON='4-2'; window.CASTQ={"items": [{"k": "mcq", "p": "مراجعة 4-1: أيّ التالي يمثّل منحنى القطع؟", "img": "assets/lq/r1.jpg", "o": ["a", "b", "c", "d"], "c": 0}, {"k": "mcq", "p": "مراجعة 4-1: طول الوتر البؤري للقطع المكافئ", "img": "assets/lq/r2.jpg", "o": ["a) 3 وحدات", "b) 5 وحدات", "c) 8 وحدات", "d) 10 وحدات"], "c": 2}, {"k": "open", "p": "🎬 الفيديو: أين يُثبَّت طرفا الخيط؟ وماذا تسمى هاتان النقطتان؟", "img": ""}, {"k": "open", "p": "🎬 الفيديو: ما الذي يبقى ثابتًا أثناء حركة القلم؟", "img": ""}, {"k": "open", "p": "🎬 الفيديو: إذا قصُرت المسافة d₁ فماذا يحدث للمسافة d₂؟", "img": ""}, {"k": "open", "p": "🎬 الفيديو: أين نجد شكل القطع الناقص في الطبيعة؟", "img": ""}, {"k": "mcq", "p": "🏁 بطاقة خروج الحصة الأولى: اتجاه المحور الأكبر للقطع الناقص", "img": "assets/lq/exit1.jpg", "o": ["a) رأسي", "b) أفقي", "c) مائل", "d) لا يمكن تحديده"], "c": 0}, {"k": "mcq", "p": "مراجعة 4-1: معادلة محور التماثل", "img": "assets/lq/r3.jpg", "o": ["a) y = 1", "b) y = 4", "c) x = 1", "d) x = 4"], "c": 1}, {"k": "mcq", "p": "مراجعة 4-1: اتجاه القطع المكافئ", "img": "assets/lq/r4.jpg", "o": ["a) يمين", "b) يسار", "c) أسفل", "d) أعلى"], "c": 3}, {"k": "mcq", "p": "مراجعة 4-1: اتجاه القطع الذي بؤرته (5, 3) ودليله y = 1", "img": "assets/lq/r5.jpg", "o": ["a) اليمين", "b) اليسار", "c) الأعلى", "d) الأسفل"], "c": 2}, {"k": "mcq", "p": "تحصيلي 1: طول المحور الأكبر", "img": "assets/lq/t1.jpg", "o": ["a) 4 وحدات", "b) 6 وحدات", "c) 12 وحدة", "d) 18 وحدة"], "c": 2}, {"k": "mcq", "p": "تحصيلي 3: مركز القطع الناقص", "img": "assets/lq/t3.jpg", "o": ["a) (5, 7)", "b) (5, −7)", "c) (−5, −7)", "d) (−7, −5)"], "c": 0}, {"k": "mcq", "p": "تحصيلي 4: طول المحور الأكبر", "img": "assets/lq/t4.jpg", "o": ["a) 3 وحدات", "b) 5 وحدات", "c) 6 وحدات", "d) 10 وحدات"], "c": 3}, {"k": "mcq", "p": "تحصيلي 2: بؤرتا القطع الناقص", "img": "assets/lq/t2.jpg", "o": ["a) (1, 0) , (4, 1)", "b) (1, 4) , (1, 0)", "c) (0, 1) , (4, 1)", "d) (−1, 4) , (−1, 0)"], "c": 2}, {"k": "mcq", "p": "تحصيلي 10: التمثيل البياني للقطع", "img": "assets/lq/t10.jpg", "o": ["a", "b", "c", "d"], "c": 0}, {"k": "mcq", "p": "تحصيلي 9: معادلة القطع الناقص", "img": "assets/lq/t9.jpg", "o": ["a", "b", "c", "d"], "c": 1}, {"k": "mcq", "p": "تحصيلي 8: قيمة k", "img": "assets/lq/t8.jpg", "o": ["a) 1", "b) 7", "c) 13", "d) 25"], "c": 3}, {"k": "mcq", "p": "🏁 بطاقة خروج الحصة الثانية: معادلة القطع الناقص من رأسيه وبؤرتيه", "img": "assets/lq/exit2.jpg", "o": ["a", "b", "c", "d"], "c": 0}, {"k": "mcq", "p": "تحصيلي 5: الاختلاف المركزي", "img": "assets/lq/t5.jpg", "o": ["a) e = 0.66", "b) e = 1", "c) e = 1.25", "d) e = 1.66"], "c": 0}, {"k": "mcq", "p": "تحصيلي 6: الاختلاف المركزي", "img": "assets/lq/t6.jpg", "o": ["a", "b", "c", "d"], "c": 2}, {"k": "mcq", "p": "تحصيلي 12: أكبر اختلاف مركزي", "img": "assets/lq/t12.jpg", "o": ["a", "b", "c", "d"], "c": 0}, {"k": "mcq", "p": "تحصيلي 11: قيمة x", "img": "assets/lq/t11.jpg", "o": ["a", "b", "c", "d"], "c": 1}, {"k": "mcq", "p": "تحصيلي 7: أيّ العبارات تصف الدائرة؟", "img": "assets/lq/t7.jpg", "o": ["a) في الربع الثالث", "b) تقطع محور y", "c) تقطع محور x", "d) في الربع الرابع"], "c": 1}, {"k": "mcq", "p": "🏁 بطاقة الخروج الأخيرة: معادلة الدائرة التي مركزها (2, −1) ونصف قطرها 3", "img": "assets/lq/exit.jpg", "o": ["a) (x − 2)² + (y + 1)² = 9", "b) (x + 2)² + (y − 1)² = 9", "c) (x − 2)² + (y + 1)² = 3", "d) (x + 2)² + (y − 1)² = 3"], "c": 0}], "bySlide": {"r1": [0], "r2": [1], "video": [2, 3, 4, 5], "exit1": [6], "r3": [7], "r4": [8], "r5": [9], "t1": [10], "t3": [11], "t4": [12], "t2": [13], "t10": [14], "t9": [15], "t8": [16], "exit2": [17], "t5": [18], "t6": [19], "t12": [20], "t11": [21], "t7": [22], "exit": [23]}};
+<script>var LESSON='4-2'; window.CASTQ={"items": [{"k": "mcq", "p": "مراجعة 4-1: أيّ التالي يمثّل منحنى القطع؟", "img": "assets/lq/r1.jpg", "o": ["a", "b", "c", "d"], "c": 0}, {"k": "mcq", "p": "مراجعة 4-1: طول الوتر البؤري للقطع المكافئ", "img": "assets/lq/r2.jpg", "o": ["a) 3 وحدات", "b) 5 وحدات", "c) 8 وحدات", "d) 10 وحدات"], "c": 2}, {"k": "open", "p": "🎬 الفيديو: أين يُثبَّت طرفا الخيط؟ وماذا تسمى هاتان النقطتان؟", "img": ""}, {"k": "open", "p": "🎬 الفيديو: ما الذي يبقى ثابتًا أثناء حركة القلم؟", "img": ""}, {"k": "open", "p": "🎬 الفيديو: إذا قصُرت المسافة d₁ فماذا يحدث للمسافة d₂؟", "img": ""}, {"k": "open", "p": "🎬 الفيديو: أين نجد شكل القطع الناقص في الطبيعة؟", "img": ""}, {"k": "mcq", "p": "🏁 بطاقة خروج الحصة الأولى: اتجاه المحور الأكبر للقطع الناقص", "img": "assets/lq/exit1.jpg", "o": ["a) رأسي", "b) أفقي", "c) مائل", "d) لا يمكن تحديده"], "c": 0}, {"k": "mcq", "p": "مراجعة 4-1: معادلة محور التماثل", "img": "assets/lq/r3.jpg", "o": ["a) y = 1", "b) y = 4", "c) x = 1", "d) x = 4"], "c": 1}, {"k": "mcq", "p": "مراجعة 4-1: اتجاه القطع المكافئ", "img": "assets/lq/r4.jpg", "o": ["a) يمين", "b) يسار", "c) أسفل", "d) أعلى"], "c": 3}, {"k": "mcq", "p": "مراجعة 4-1: اتجاه القطع الذي بؤرته (5, 3) ودليله y = 1", "img": "assets/lq/r5.jpg", "o": ["a) اليمين", "b) اليسار", "c) الأعلى", "d) الأسفل"], "c": 2}, {"k": "mcq", "p": "تحصيلي 1: طول المحور الأكبر", "img": "assets/lq/t1.jpg", "o": ["a) 4 وحدات", "b) 6 وحدات", "c) 12 وحدة", "d) 18 وحدة"], "c": 2}, {"k": "mcq", "p": "تحصيلي 3: مركز القطع الناقص", "img": "assets/lq/t3.jpg", "o": ["a) (5, 7)", "b) (5, −7)", "c) (−5, −7)", "d) (−7, −5)"], "c": 0}, {"k": "mcq", "p": "تحصيلي 4: طول المحور الأكبر", "img": "assets/lq/t4.jpg", "o": ["a) 3 وحدات", "b) 5 وحدات", "c) 6 وحدات", "d) 10 وحدات"], "c": 3}, {"k": "mcq", "p": "تحصيلي 2: بؤرتا القطع الناقص", "img": "assets/lq/t2.jpg", "o": ["a) (1, 0) , (4, 1)", "b) (1, 4) , (1, 0)", "c) (0, 1) , (4, 1)", "d) (−1, 4) , (−1, 0)"], "c": 2}, {"k": "mcq", "p": "تحصيلي 10: التمثيل البياني للقطع", "img": "assets/lq/t10.jpg", "o": ["a", "b", "c", "d"], "c": 0}, {"k": "mcq", "p": "تحصيلي 9: معادلة القطع الناقص", "img": "assets/lq/t9.jpg", "o": ["a", "b", "c", "d"], "c": 1}, {"k": "mcq", "p": "تحصيلي 8: قيمة k", "img": "assets/lq/t8.jpg", "o": ["a) 1", "b) 7", "c) 13", "d) 25"], "c": 3}, {"k": "mcq", "p": "🏁 بطاقة خروج الحصة الثانية: معادلة القطع الناقص من رأسيه وبؤرتيه", "img": "assets/lq/exit2.jpg", "o": ["a", "b", "c", "d"], "c": 0}, {"k": "mcq", "p": "تحصيلي 5: الاختلاف المركزي", "img": "assets/lq/t5.jpg", "o": ["a) e = 0.66", "b) e = 1", "c) e = 1.25", "d) e = 1.66"], "c": 0}, {"k": "mcq", "p": "تحصيلي 6: الاختلاف المركزي", "img": "assets/lq/t6.jpg", "o": ["a", "b", "c", "d"], "c": 2}, {"k": "mcq", "p": "تحصيلي 12: أكبر اختلاف مركزي", "img": "assets/lq/t12.jpg", "o": ["a", "b", "c", "d"], "c": 0}, {"k": "mcq", "p": "تحصيلي 11: قيمة x", "img": "assets/lq/t11.jpg", "o": ["a", "b", "c", "d"], "c": 1}, {"k": "mcq", "p": "تحصيلي 7: أيّ العبارات تصف الدائرة؟", "img": "assets/lq/t7.jpg", "o": ["a) في الربع الثالث", "b) تقطع محور y", "c) تقطع محور x", "d) في الربع الرابع"], "c": 1}, {"k": "mcq", "p": "🏁 بطاقة الخروج الأخيرة: معادلة الدائرة التي مركزها (2, −1) ونصف قطرها 3", "img": "assets/lq/exit.jpg", "o": ["a) (x − 2)² + (y + 1)² = 9", "b) (x + 2)² + (y − 1)² = 9", "c) (x − 2)² + (y + 1)² = 3", "d) (x + 2)² + (y − 1)² = 3"], "c": 0}], "bySlide": {"r1": [0], "r2": [1], "video": [2, 3, 4, 5], "exit1": [6], "r3": [7], "r4": [8], "r5": [9], "t1": [10], "t3": [11], "t4": [12], "t2": [13], "t10": [14], "t9": [15], "t8": [16], "exit2": [17], "t5": [18], "t6": [19], "t12": [20], "t11": [21], "t7": [22], "exit": [23]}}; window.ATIMERS={"act": {"dur": 240, "label": "وقت النشاط", "pos": "act", "step": 30}, "wsintro": {"dur": 360, "label": "وقت ورقة العمل", "pos": "q", "step": 30}, "t1": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t3": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t4": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t2": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t10": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t9": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t8": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t5": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t6": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t12": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t11": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}, "t7": {"dur": 60, "label": "وقت السؤال", "pos": "q", "step": 15, "auto": 1}};
 /* بثّ الدرس: المعلمة تعرض، وأجهزة الطالبات تتابع الشريحة وتجيب عن أسئلة مُلهِم */
 (function(){
 var API = 'https://rehlat.vercel.app', TK = 'rafeeq-mutqin-token', NK = 'durus-name', CK = 'durus-cast-' + LESSON;
@@ -1831,13 +1859,29 @@ function el(tag, id, html){ var d = document.createElement(tag); if(id) d.id = i
 function stop(e){ e.stopPropagation(); }
 var L = ['أ', 'ب', 'ج', 'د'];
 // خيار مثل «a» أو «a) 3 وحدات»: الحرف شارةً والباقي نصًّا، وإلا فالحرف العربي
+function bd(t){ return '<bdi dir="' + (/[\u0600-\u06FF]/.test(t) ? 'rtl' : 'ltr') + '">' + esc(t) + '</bdi>'; }
 function opt(o, i){ var m = /^([a-dA-Dأ-د])(?:[).:\-]\s*|$)(.*)$/.exec(String(o).trim()); return m ? [m[1], m[2]] : [L[i], o]; }
 var join = (/[?&]join=(\d{5})/.exec(location.search) || [])[1];
+var AT = window.ATIMERS || {};
+function fmt(x){ x = Math.ceil(Math.max(0, x)); return Math.floor(x / 60) + ':' + ('0' + (x % 60)).slice(-2); }
+// مؤقت النشاط: حلقة + الوقت + العنوان (+ أزرار التحكم عند المعلمة)
+function tmHTML(label, ctl){
+  return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="atb"/><circle cx="50" cy="50" r="42" class="atr" pathLength="100"/></svg>' +
+    '<div class="atv"><b>0:00</b><span>' + esc(label) + '</span></div>' + (ctl ? '<div class="atc"><button data-a="go">▶</button><button data-a="rs" title="إعادة">↺</button><button data-a="mn" title="أقل">−</button><button data-a="pl" title="أكثر">+</button></div>' : '');
+}
+function tmDraw(box, left, dur, run){
+  if(!box) return;
+  var f = dur ? Math.max(0, left) / dur : 0, st = left <= 0 ? 'end' : f <= 0.25 ? 'warn' : '';
+  box.className = box.className.replace(/\s?(end|warn|run)\b/g, '') + (st ? ' ' + st : '') + (run ? ' run' : '');
+  box.querySelector('.atv b').textContent = left <= 0 ? '⏰ انتهى' : fmt(left);
+  box.querySelector('.atr').style.strokeDasharray = (f * 100) + ' 100';
+  var g = box.querySelector('[data-a="go"]'); if(g) g.textContent = run ? '⏸' : '▶';
+}
 
 /* ================= جهاز الطالبة ================= */
 if(join){
   document.body.classList.add('stu');
-  var me = lg(NK), last = '', qid = 0, mine = {}, shownRes = {}, fails = 0;
+  var me = lg(NK), myG = lg('durus-grp-pick'), last = '', qid = 0, mine = {}, shownRes = {}, fails = 0;
   var bar = el('div', 'sbar'), card = el('div', 'scard'), wait = el('div', 'swait', '<div><div style="font-size:60px">📡</div>بانتظار بدء البث من المعلمة…</div>');
   [bar, card, wait].forEach(function(d){ d.addEventListener('click', stop); });
   var askName = function(){
@@ -1855,12 +1899,13 @@ if(join){
   };
   var drawQ = function(q){
     if(!q){ card.className = ''; card.innerHTML = ''; return; }
-    var m = mine[q.id] || {}, h = '';
+    var m = mine[q.id] || {}, h = '', G = q.groups && q.groups.length ? q.groups : null, who = G ? (G.indexOf(myG) >= 0 ? myG : '') : me;
     if(q.open){
-      h += '<div class="sh">✋ سؤال من المعلمة — أجيبي من هنا</div>';
+      h += '<div class="sh">' + (G ? '👥 سؤال جماعي — إجابة واحدة للمجموعة' : '✋ سؤال من المعلمة — أجيبي من هنا') + '</div>';
+      if(G) h += '<div class="sgrp"><span>' + (who ? 'نجيب باسم:' : 'اختاري مجموعتكِ أولًا:') + '</span>' + G.map(function(g){ return '<button data-g="' + esc(g) + '" class="' + (g === who ? 'on' : '') + '">' + esc(g) + '</button>'; }).join('') + '</div>';
       if(q.prompt) h += '<div class="sp">' + esc(q.prompt) + '</div>';
       if(q.kind === 'mcq'){
-        h += '<div class="sopts">' + q.options.map(function(o, i){ return '<button data-c="' + i + '" class="' + (m.c === i ? 'on' : '') + '"><i>' + esc(opt(o, i)[0]) + '</i>' + esc(opt(o, i)[1]) + '</button>'; }).join('') + '</div>';
+        h += '<div class="sopts">' + q.options.map(function(o, i){ return '<button data-c="' + i + '" class="' + (m.c === i ? 'on' : '') + '"><i>' + esc(opt(o, i)[0]) + '</i>' + bd(opt(o, i)[1]) + '</button>'; }).join('') + '</div>';
         h += '<div class="sm">' + (m.c != null ? '✅ أُرسلت إجابتكِ — يمكنكِ تغييرها ما دام السؤال مفتوحًا' : 'اختاري إجابة واحدة') + '</div>';
       } else if(q.kind === 'open'){
         var n = (m.sent || []).length;
@@ -1870,31 +1915,43 @@ if(join){
       } else h += '<div class="sm">هذا السؤال بالتصوير: افتحي rehlat.vercel.app/join وأدخلي الرمز ' + join + '</div>';
     } else {
       if(q.kind !== 'mcq' || shownRes[q.id] > 1){ card.className = ''; card.innerHTML = ''; return; }
-      var ok = m.c != null && m.c === q.correct;
+      var ok = m.c != null && m.c === q.correct; if(G && myG) h += '<div class="sm">👥 ' + esc(myG) + '</div>';
       h += '<div class="sh">' + (m.c == null ? '🔒 أُغلق السؤال' : ok ? '🎉 إجابتكِ صحيحة!' : '💡 الإجابة الصحيحة') + '</div>';
-      h += '<div class="sopts">' + q.options.map(function(o, i){ return '<button disabled class="' + (i === q.correct ? 'ok' : m.c === i ? 'no' : '') + '"><i>' + esc(opt(o, i)[0]) + '</i>' + esc(opt(o, i)[1]) + '</button>'; }).join('') + '</div>';
+      h += '<div class="sopts">' + q.options.map(function(o, i){ return '<button disabled class="' + (i === q.correct ? 'ok' : m.c === i ? 'no' : '') + '"><i>' + esc(opt(o, i)[0]) + '</i>' + bd(opt(o, i)[1]) + '</button>'; }).join('') + '</div>';
       if(!shownRes[q.id]){ shownRes[q.id] = 1; setTimeout(function(){ shownRes[q.id] = 2; if(cur && cur.id === q.id) drawQ(cur); }, 7000); }
     }
     card.className = 'on'; card.innerHTML = h;
     [].forEach.call(card.querySelectorAll('[data-c]'), function(b){ b.onclick = function(){
-      if(!me){ askName(); return; }
+      if(!who){ if(G) flash('اختاري مجموعتكِ أولًا'); else askName(); return; }
       var c = +b.getAttribute('data-c'), prev = m.c; m.c = c; mine[q.id] = m; drawQ(q);
-      post({id: q.id, name: me, choice: c}).catch(function(e){ m.c = prev; drawQ(q); flash(e.message); });
+      post({id: q.id, name: who, choice: c}).catch(function(e){ m.c = prev; drawQ(q); flash(e.message); });
     }; });
+    [].forEach.call(card.querySelectorAll('[data-g]'), function(b){ b.onclick = function(){ myG = b.getAttribute('data-g'); ls('durus-grp-pick', myG); drawQ(q); }; });
     if($('sSend')){
-      var send = function(){ var t = $('sTx').value.trim(); if(!t) return; if(!me){ askName(); return; }
+      var send = function(){ var t = $('sTx').value.trim(); if(!t) return; if(!who){ if(G) flash('اختاري مجموعتكِ أولًا'); else askName(); return; }
         $('sSend').disabled = true;
-        post({id: q.id, name: me, text: t}).then(function(){ m.sent = (m.sent || []).concat([t]); mine[q.id] = m; drawQ(q); }).catch(function(e){ $('sSend').disabled = false; flash(e.message); }); };
+        post({id: q.id, name: who, text: t}).then(function(){ m.sent = (m.sent || []).concat([t]); mine[q.id] = m; drawQ(q); }).catch(function(e){ $('sSend').disabled = false; flash(e.message); }); };
       $('sSend').onclick = send; $('sTx').onkeydown = function(e){ e.stopPropagation(); if(e.key === 'Enter') send(); };
     }
   };
   var flash = function(t){ var d = $('tst'); if(!d) return; d.textContent = t; d.classList.add('on'); clearTimeout(d._t); d._t = setTimeout(function(){ d.classList.remove('on'); }, 4000); };
-  var cur = null, sig = '';
+  var cur = null, sig = '', stm = el('div', 'stm', tmHTML('', false)), sT = null;
+  stm.addEventListener('click', stop);
+  var sTick = function(){ if(!sT) return; var left = sT.run ? (sT.end - Date.now()) / 1000 : sT.left; tmDraw(stm, left, sT.dur, sT.run && left > 0); };
+  setInterval(sTick, 250);
+  var sTmr = function(t, slide){
+    if(!t || t.slide !== slide){ sT = null; stm.className = ''; return; }
+    var lab = (AT[t.slide] && AT[t.slide].label) || 'الوقت المتبقي';
+    if(!sT || sT.slide !== t.slide) stm.querySelector('.atv span').textContent = lab;
+    sT = {slide: t.slide, dur: t.dur, run: t.run, left: t.left, end: Date.now() + t.left * 1000};
+    stm.classList.add('on'); sTick();
+  };
   var poll = function(){
     fetch(API + '/api/join/cast?code=' + join).then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); }).then(function(x){
       if(!x.ok){ wait.style.display = 'flex'; wait.firstChild.lastChild.textContent = x.j.error === 'لا توجد حصة بهذا الرمز' ? 'بانتظار بدء البث من المعلمة…' : (x.j.error || 'تعذّر الاتصال'); return; }
       fails = 0; wait.style.display = 'none';
       var j = x.j, k = j.slide + '|' + j.step; if(k !== last){ last = k; window.goSlide(j.slide, j.step); }
+      sTmr(j.tmr, j.slide);
       var q = j.q, s = q ? q.id + '|' + q.open + '|' + q.correct : '';
       if(s !== sig){ sig = s; cur = q; drawQ(q); }
     }).catch(function(){ if(++fails > 3){ wait.style.display = 'flex'; wait.firstChild.lastChild.textContent = 'انقطع الاتصال… نحاول مجددًا'; } })
@@ -1959,8 +2016,54 @@ function showQR(){
 function openMulhem(){ if(cast) window.open(MULHEM + '?live=' + cast.code, 'mulhem'); }
 btn.onclick = function(e){ e.stopPropagation(); if(cast) showQR(); else startCast(false); };
 
+/* مؤقت النشاط داخل الشريحة (يظهر أيضًا على أجهزة الطالبات أثناء البث) */
+var TS = {}, tBox = null, tFor = '';
+function tState(id){ return TS[id] || (TS[id] = {dur: AT[id].dur, left: AT[id].dur, run: false, last: 0, beeped: false}); }
+function tLeft(t){ return t.run ? t.left - (Date.now() - t.last) / 1000 : t.left; }
+function tSet(id, run, left, dur){
+  var t = tState(id); if(dur != null) t.dur = dur;
+  t.left = left != null ? left : tLeft(t); t.run = run && t.left > 0; t.last = Date.now(); t.beeped = t.left <= 0 && t.beeped;
+  tDraw();
+  if(cast) api('/api/rafeeq/cast', {code: cast.code, slide: window.curSlide().id, step: window.curSlide().step, tmr: {slide: id, dur: t.dur, left: t.left, run: t.run}}).catch(function(){});
+}
+function tMount(){
+  var id = window.curSlide().id;
+  if(tFor === id) return; tFor = id;
+  if(tBox){ tBox.remove(); tBox = null; }
+  if(!AT[id]) return;
+  var sec = document.getElementById(id); if(!sec) return;
+  tBox = document.createElement('div'); tBox.className = 'atm ' + (AT[id].pos || 'q'); tBox.innerHTML = tmHTML(AT[id].label, true);
+  tBox.addEventListener('click', stop); sec.appendChild(tBox);
+  [].forEach.call(tBox.querySelectorAll('[data-a]'), function(b){ b.onclick = function(){
+    var a = b.getAttribute('data-a'), t = tState(id), step = AT[id].step || 30;
+    if(a === 'go') tSet(id, !t.run, tLeft(t) <= 0 ? t.dur : null);
+    else if(a === 'rs') tSet(id, false, AT[id].dur, AT[id].dur);
+    else { var d = a === 'pl' ? step : -step, nl = Math.max(0, tLeft(t) + d); tSet(id, t.run, nl, Math.max(t.dur + d, nl, step)); }
+  }; });
+  tDraw();
+}
+function tDraw(){
+  var id = tFor; if(!tBox || !AT[id]) return;
+  var t = tState(id), left = tLeft(t);
+  if(t.run && left <= 0){ t.run = false; t.left = 0; if(!t.beeped){ t.beeped = true; window.beep && beep(); toast('⏰ انتهى ' + AT[id].label); } }
+  tDraw.box = tBox; tmDraw(tBox, left, t.dur, t.run);
+}
+setInterval(function(){ for(var k in TS){ var t = TS[k]; if(t.run && tLeft(t) <= 0 && k !== tFor){ t.run = false; t.left = 0; } } tDraw(); }, 250);
+
 /* أسئلة مُلهِم المربوطة بالشريحة */
-var live = null, pollT = null, imgCache = {};
+var live = null, pollT = null, imgCache = {}, gMode = lg('durus-grp') || '', gNames = {};
+// أسماء المجموعات التي وُزّعت عليها طالبات الفصل الحالي في مُلهِم
+function groupsOf(kind){
+  if(gNames[kind]) return Promise.resolve(gNames[kind]);
+  return api('/api/rafeeq/state').then(function(j){
+    var d = j && j.data, c = d && (d.classes || []).filter(function(x){ return x.id === d.current; })[0];
+    var g = c && c.groups && c.groups[kind]; if(!g) throw new Error('لم أجد مجموعات الفصل في مُلهِم');
+    var used = {}; (c.students || []).forEach(function(s){ if(g.map && g.map[s.id] != null) used[g.map[s.id]] = 1; });
+    var n = (g.names || []).filter(function(x, i){ return used[i]; });
+    if(n.length < 2) throw new Error('وزّعي طالبات «' + c.name + '» على المجموعات في مُلهِم (تبويب 👥) أولًا');
+    return (gNames[kind] = n);
+  });
+}
 function img64(src){
   if(!src) return Promise.resolve(undefined);
   if(imgCache[src]) return Promise.resolve(imgCache[src]);
@@ -1970,11 +2073,12 @@ function openQ(i){
   var it = Q.items[i];
   startCast(false, function(){
     panel.innerHTML = '<div class="tqh">⏳ جارٍ فتح السؤال…</div>';
-    img64(it.img).then(function(im){
-      var body = {code: cast.code, kind: it.k, prompt: it.p, img: im};
+    Promise.all([img64(it.img), gMode ? groupsOf(gMode) : null]).then(function(r){
+      var body = {code: cast.code, kind: it.k, prompt: it.p, img: r[0]};
+      if(r[1]) body.groups = r[1];
       if(it.k === 'mcq'){ body.options = it.o; body.correct = it.c; }
       return api('/api/rafeeq/live', body);
-    }).then(function(j){ live = {i: i, id: j.id, slide: window.curSlide().id, q: null, ans: []}; pollLive(); })
+    }).then(function(j){ var sid = window.curSlide().id; live = {i: i, id: j.id, slide: sid, q: null, ans: []}; if(AT[sid] && AT[sid].auto) tSet(sid, true, AT[sid].dur, AT[sid].dur); pollLive(); })
       .catch(function(e){ toast(e.message); drawPanel(); });
   });
 }
@@ -1993,23 +2097,25 @@ function drawPanel(){
     var q = live.q, n = {}, cnt = (q.options || []).map(function(){ return 0; });
     live.ans.forEach(function(a){ n[a.name] = 1; if(a.choice >= 0 && a.choice < cnt.length) cnt[a.choice]++; });
     var tot = Object.keys(n).length, mx = Math.max.apply(null, cnt.concat([1]));
-    h += '<div class="tqh">' + (q.open ? '🟢 السؤال مفتوح' : '🔒 أُغلق السؤال') + ' · 👥 ' + tot + '</div>';
+    h += '<div class="tqh">' + (q.open ? '🟢 السؤال مفتوح' : '🔒 أُغلق السؤال') + ' · ' + (q.grp ? '👥 ' + tot + ' مجموعة' : '👤 ' + tot) + '</div>';
     if(q.kind === 'mcq') h += q.options.map(function(o, i){ var ok = !q.open && i === q.correct; return '<div class="tbar"><span>' + esc(o) + (ok ? ' ✅' : '') + '</span><div><i style="width:' + Math.round(cnt[i] * 100 / mx) + '%;' + (ok ? 'background:#4F8F80' : '') + '"></i></div><b>' + cnt[i] + '</b></div>'; }).join('');
     else h += '<div class="topen">' + live.ans.slice(-6).map(function(a){ return '<span>' + esc(a.text || '📷') + '</span>'; }).join('') + '</div>';
     h += '<div class="crow">' + (q.open ? '<button id="tqC" class="pri">' + (q.kind === 'mcq' ? '🔒 إغلاق وإظهار الإجابة' : '🔒 إغلاق باب الإجابات') + '</button>' : '') + (function(){ var nx = list[list.indexOf(live.i) + 1]; return nx != null ? '<button id="tqN" data-i="' + nx + '">⏭ السؤال التالي (' + (list.indexOf(nx) + 1) + '/' + list.length + ')</button>' : ''; })() + '<button id="tqS">🌟 النجوم في مُلهِم</button></div>';
   } else if(list.length){
+    h += '<div class="tgm"><span>الإجابة:</span>' + [['', '👤 فردية'], ['orig', '👥 الأصلية'], ['diff', '👥 التمايز']].map(function(x){ return '<button data-m="' + x[0] + '" class="' + (gMode === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
     if(list.length > 1 && !menuOpen) h += '<button class="tqo" id="tqM">📤 افتحي سؤالًا (' + list.length + ')</button>';
     else h += list.map(function(i){ var it = Q.items[i]; return '<button class="tqo' + (list.length > 1 ? ' sub' : '') + '" data-i="' + i + '">📤 ' + (list.length > 1 ? esc(it.p.replace(/^🎬 الفيديو: /, '').slice(0, 50)) : 'افتحي السؤال') + '</button>'; }).join('');
   }
   panel.innerHTML = h; panel.className = h ? 'on' : '';
   [].forEach.call(panel.querySelectorAll('.tqo'), function(b){ b.onclick = function(){ openQ(+b.getAttribute('data-i')); }; });
+  [].forEach.call(panel.querySelectorAll('[data-m]'), function(b){ b.onclick = function(){ gMode = b.getAttribute('data-m'); ls('durus-grp', gMode); drawPanel(); }; });
   if($('tqM')) $('tqM').onclick = function(){ menuOpen = true; drawPanel(); };
   if($('tqC')) $('tqC').onclick = closeQ;
   if($('tqN')) $('tqN').onclick = function(){ openQ(+this.getAttribute('data-i')); };
   if($('tqS')) $('tqS').onclick = openMulhem;
 }
 var menuOpen = false, menuFor = '';
-window.onSlide = function(){ var id = window.curSlide().id; if(id !== menuFor){ menuFor = id; menuOpen = false; } sendSlide(false); drawPanel(); };
+window.onSlide = function(){ tMount(); var id = window.curSlide().id; if(id !== menuFor){ menuFor = id; menuOpen = false; } sendSlide(false); drawPanel(); };
 drawPanel(); if(cast) sendSlide(true);
 })();
 </script>

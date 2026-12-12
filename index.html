@@ -602,7 +602,7 @@ function lvImportLesson(file, id, done, fail){
     if(!left){ done(0); return; }
     var fin = function(){ if(--left) return; out.forEach(function(it){ lv.queue.push(it); }); lvSaveQ(); done(out.length); };
     items.forEach(function(it, i){
-      var rec = {k: it.k || "mcq", p: it.p || "", o: (it.o || ["", "", "", ""]).concat(["", "", "", ""]).slice(0, 4), c: +it.c || 0, img: "", tag: it.tag || "", fast: +it.fast || 0, sent: false, lesson: id};
+      var rec = {k: it.k || "mcq", p: it.p || "", o: (it.o || ["", "", "", ""]).concat(["", "", "", ""]).slice(0, 4), c: +it.c || 0, img: "", tag: it.tag || "", fast: +it.fast || 0, grp: it.grp || "", sent: false, lesson: id};
       out[i] = rec;
       if(!it.img){ fin(); return; }
       fetch(it.img).then(function(r){ if(!r.ok) throw 0; return r.blob(); }).then(function(b){ var fr = new FileReader(); fr.onload = function(){ rec.img = fr.result; fin(); }; fr.onerror = fin; fr.readAsDataURL(b); }).catch(function(){ fin(); });
@@ -621,6 +621,13 @@ function lvBuild(d, code){
   } else if(!d.p && !d.img) return {err: "اكتبي نص السؤال أو أدرجي صورة"};
   var body = {code: code || undefined, kind: d.k, prompt: d.p, img: d.img || undefined};
   if(d.k === "mcq"){ body.options = opts; body.correct = map[d.c]; }
+  if(d.grp === "orig" || d.grp === "diff"){   // سؤال جماعي: تختار الطالبة مجموعتها وتُحسب الإجابة لكل عضواتها
+    var gc = lvCls(), gg = gc.groups[d.grp], used = {};
+    gc.students.forEach(function(s){ if(gg.map[s.id] != null) used[gg.map[s.id]] = 1; });
+    var gn = gg.names.filter(function(n, i){ return used[i]; });
+    if(gn.length < 2) return {err: "وزّعي الطالبات على " + (d.grp === "orig" ? "المجموعات الأصلية" : "مجموعات التمايز") + " في تبويب 👥 أولًا"};
+    body.groups = gn;
+  }
   return {body: body, q: {kind: d.k, prompt: d.p, options: opts, correct: d.k === "mcq" ? map[d.c] : null, open: true}};
 }
 function lvSendNow(d, item){
@@ -917,6 +924,7 @@ function renderLive(){
     h += '<div class="attbar"><label class="muted" style="cursor:pointer">🖼️ <input type="file" id="lvF" accept="image/*" style="max-width:14em"></label>'+(d.img ? '<img src="'+d.img+'" style="height:5em;border-radius:.5em"><button id="lvRmI">✖ حذف الصورة</button>' : '<span class="muted">(اختياري) أدرجي صورة للسؤال، أو اسحبيها وأفلتيها هنا، أو الصقيها (Ctrl+V)</span>')+'</div>';
     var sel = 'style="font:inherit;padding:.25em;border:1px solid var(--line);border-radius:.4em"';
     h += '<div class="attbar"><label class="muted">نوع السؤال: <select id="lvTag" '+sel+'><option value="">عادي</option><option value="in"'+(d.tag==="in"?" selected":"")+'>🚪 سؤال دخول (بداية الحصة)</option><option value="out"'+(d.tag==="out"?" selected":"")+'>🏁 سؤال خروج (نهاية الحصة)</option></select></label>'+
+      '<label class="muted">الإجابة: <select id="lvGrp" '+sel+'><option value="">👤 فردية</option><option value="orig"'+(d.grp==="orig"?" selected":"")+'>👥 جماعية — المجموعات الأصلية</option><option value="diff"'+(d.grp==="diff"?" selected":"")+'>👥 جماعية — مجموعات التمايز</option></select></label>'+
       '<label class="muted">⏱️ تحدي سريع: <select id="lvFast" '+sel+'><option value="0">بدون</option>'+[30, 60, 90, 120].map(function(v){ return '<option value="'+v+'"'+(+d.fast===v?" selected":"")+'>'+v+' ثانية</option>'; }).join("")+'</select></label></div>';
     if(d.k === "mcq") for(var i = 0; i < 4; i++) h += '<div class="attbar"><label style="min-width:5.5em"><input type="radio" name="lvC" value="'+i+'"'+(d.c === i ? " checked" : "")+'> '+L[i]+' صحيحة</label><input class="hwt" id="lvO'+i+'" maxlength="120" placeholder="الخيار '+L[i]+(i > 1 ? " (اختياري)" : "")+'" value="'+esc(d.o[i])+'"></div>';
     var ed = lv.editIdx != null && lv.queue[lv.editIdx];
@@ -927,7 +935,7 @@ function renderLive(){
     h += '<div style="margin-top:.8em"><b>📋 قائمة الأسئلة ('+lv.queue.length+')</b> <button id="lvImp">📥 أسئلة درس جاهزة</button>'+(lv.queue.length ? ' <button id="lvQCp">📑 نسخ القائمة إلى فصل آخر</button> <button id="lvQClr" class="danger">مسح القائمة</button>' : '')+'</div>';
     if(!lv.queue.length) h += '<div class="muted">أضيفي عدة أسئلة (من أي صيغة) ثم أرسليها بالتتابع بزر «السؤال التالي».</div>';
     lv.queue.forEach(function(it, i){
-      h += '<div class="attrow'+(it.sent ? " y" : "")+'" style="align-items:center"><div class="nm">'+(i + 1)+'. '+LKI[it.k]+' '+esc((it.p || "(صورة)").slice(0, 60))+(it.img ? " 🖼️" : "")+(it.sent ? ' <small>(أُرسل)</small>' : '')+(lv.editIdx === i ? ' <small style="color:var(--pur,#7c5cc4)">✏️ قيد التعديل</small>' : '')+'</div><div style="display:flex;gap:.3em">'+
+      h += '<div class="attrow'+(it.sent ? " y" : "")+'" style="align-items:center"><div class="nm">'+(i + 1)+'. '+LKI[it.k]+' '+esc((it.p || "(صورة)").slice(0, 60))+(it.img ? " 🖼️" : "")+(it.grp ? " 👥" : "")+(it.sent ? ' <small>(أُرسل)</small>' : '')+(lv.editIdx === i ? ' <small style="color:var(--pur,#7c5cc4)">✏️ قيد التعديل</small>' : '')+'</div><div style="display:flex;gap:.3em">'+
         '<button data-q="'+i+'" data-a="ed" title="تعديل هذا السؤال">✏️</button><button data-q="'+i+'" data-a="cp" title="نسخ هذا السؤال إلى فصل آخر">📑</button><button data-q="'+i+'" data-a="go" title="إرسال هذا السؤال">▶</button><button data-q="'+i+'" data-a="up">▲</button><button data-q="'+i+'" data-a="dn">▼</button><button data-q="'+i+'" data-a="rm">✖</button></div></div>';
     });
     if(lv.queue.length && lvPending()) h += '<div class="attbar" style="margin-top:.5em"><button class="green" id="lvGoQ">▶ ابدئي من أول سؤال لم يُرسل</button></div>';
@@ -936,7 +944,7 @@ function renderLive(){
   h += '<div id="lvPnl">' + lvPanel(c) + '</div>';
   $("main").innerHTML = h;
   if(lv._pb) lv._pb();
-  function keep(){ if($("lvTag")) d.tag = $("lvTag").value; if($("lvFast")) d.fast = +$("lvFast").value; if($("lvP")) d.p = $("lvP").value.trim(); if(d.k === "mcq" && $("lvO0")){ d.o = [0, 1, 2, 3].map(function(i){ return $("lvO" + i).value.trim(); }); var r = document.querySelector('input[name="lvC"]:checked'); d.c = r ? +r.value : 0; } }
+  function keep(){ if($("lvTag")) d.tag = $("lvTag").value; if($("lvGrp")) d.grp = $("lvGrp").value; if($("lvFast")) d.fast = +$("lvFast").value; if($("lvP")) d.p = $("lvP").value.trim(); if(d.k === "mcq" && $("lvO0")){ d.o = [0, 1, 2, 3].map(function(i){ return $("lvO" + i).value.trim(); }); var r = document.querySelector('input[name="lvC"]:checked'); d.c = r ? +r.value : 0; } }
   if($("lvK")){ var kb = $("lvK").querySelectorAll("button"); for(var z = 0; z < kb.length; z++) kb[z].onclick = function(){ keep(); d.k = this.getAttribute("data-k"); renderLive(); }; }
   if($("lvF")) $("lvF").onchange = function(){ var f = this.files && this.files[0]; if(!f) return; keep(); lvImg(f, function(u){ d.img = u; renderLive(); }); };
   lvPaste = null;
@@ -952,7 +960,7 @@ function renderLive(){
   if($("lvSend")) $("lvSend").onclick = function(){ keep(); var btn = $("lvSend"); btn.disabled = true; lvSendNow(d, null).then(function(ok){ if(!ok && $("lvSend")) $("lvSend").disabled = false; }); };
   if($("lvAdd")) $("lvAdd").onclick = function(){
     keep(); var b = lvBuild(d, ""); if(b.err){ toast(b.err); return; }
-    var rec = {k: d.k, p: d.p, o: d.o.slice(), c: d.c, img: d.img, tag: d.tag || "", fast: +d.fast || 0, sent: false};
+    var rec = {k: d.k, p: d.p, o: d.o.slice(), c: d.c, img: d.img, tag: d.tag || "", fast: +d.fast || 0, grp: d.grp || "", sent: false};
     if(lv.editIdx != null && lv.queue[lv.editIdx]){ lv.queue[lv.editIdx] = rec; lv.editIdx = null; lvSaveQ(); lv.draft = lvBlank(d.k); toast("تم حفظ التعديل ✅"); renderLive(); return; }
     lv.queue.push(rec); lvSaveQ();
     lv.draft = lvBlank(d.k); toast("أُضيف للقائمة (" + lv.queue.length + ")"); renderLive();
@@ -968,7 +976,7 @@ function renderLive(){
     if(a === "go"){ lvSendNow(it, it); return; }
     if(a === "cp"){ lvCopyDlg([it]); return; }
     if(a === "ed"){
-      keep(); lv.draft = {p: it.p || "", o: (it.o || ["", "", "", ""]).concat(["", "", "", ""]).slice(0, 4), c: it.c || 0, k: it.k || "mcq", img: it.img || "", tag: it.tag || "", fast: +it.fast || 0};
+      keep(); lv.draft = {p: it.p || "", o: (it.o || ["", "", "", ""]).concat(["", "", "", ""]).slice(0, 4), c: it.c || 0, k: it.k || "mcq", img: it.img || "", tag: it.tag || "", fast: +it.fast || 0, grp: it.grp || ""};
       lv.editIdx = k; if(!lv.compose){ lv.q = null; lv.ans = []; lv.compose = true; }
       renderLive(); try{ window.scrollTo(0, 0); $("main").scrollTop = 0; }catch(e){} return;
     }
