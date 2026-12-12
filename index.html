@@ -469,6 +469,9 @@ function start(){
   if(started) return; started = true;
   state = norm(newest(readDoc(), readLocal()) || defaultState());
   render();
+  // فتح من درس تفاعلي يبثّ: ?live=رمز الحصة ← تبويب السؤال يتابع أسئلة الدرس لمنح النجوم
+  var mlv = /[?&]live=(\d{5})/.exec(location.search);
+  if(mlv) setTimeout(function(){ if(typeof lv === "undefined" || !lget(TK)) return; lv.code = mlv[1]; lv.compose = false; lv.clsId = state.current; tab = "live"; render(); lvStop(); lv.timer = setInterval(lvPoll, 2500); lvPoll(); }, 300);
 }
 var isFloat = /[?&](float|slide)=1/.test(location.search);
 if(/[?&]slide=1/.test(location.search)) document.body.classList.add("slide");
