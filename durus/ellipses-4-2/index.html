@@ -1996,7 +1996,7 @@ function drawPanel(){
     h += '<div class="tqh">' + (q.open ? '🟢 السؤال مفتوح' : '🔒 أُغلق السؤال') + ' · 👥 ' + tot + '</div>';
     if(q.kind === 'mcq') h += q.options.map(function(o, i){ var ok = !q.open && i === q.correct; return '<div class="tbar"><span>' + esc(o) + (ok ? ' ✅' : '') + '</span><div><i style="width:' + Math.round(cnt[i] * 100 / mx) + '%;' + (ok ? 'background:#4F8F80' : '') + '"></i></div><b>' + cnt[i] + '</b></div>'; }).join('');
     else h += '<div class="topen">' + live.ans.slice(-6).map(function(a){ return '<span>' + esc(a.text || '📷') + '</span>'; }).join('') + '</div>';
-    h += '<div class="crow">' + (q.open ? '<button id="tqC" class="pri">' + (q.kind === 'mcq' ? '🔒 إغلاق وإظهار الإجابة' : '🔒 إغلاق باب الإجابات') + '</button>' : '') + '<button id="tqS">🌟 النجوم في مُلهِم</button></div>';
+    h += '<div class="crow">' + (q.open ? '<button id="tqC" class="pri">' + (q.kind === 'mcq' ? '🔒 إغلاق وإظهار الإجابة' : '🔒 إغلاق باب الإجابات') + '</button>' : '') + (function(){ var nx = list[list.indexOf(live.i) + 1]; return nx != null ? '<button id="tqN" data-i="' + nx + '">⏭ السؤال التالي (' + (list.indexOf(nx) + 1) + '/' + list.length + ')</button>' : ''; })() + '<button id="tqS">🌟 النجوم في مُلهِم</button></div>';
   } else if(list.length){
     if(list.length > 1 && !menuOpen) h += '<button class="tqo" id="tqM">📤 افتحي سؤالًا (' + list.length + ')</button>';
     else h += list.map(function(i){ var it = Q.items[i]; return '<button class="tqo' + (list.length > 1 ? ' sub' : '') + '" data-i="' + i + '">📤 ' + (list.length > 1 ? esc(it.p.replace(/^🎬 الفيديو: /, '').slice(0, 50)) : 'افتحي السؤال') + '</button>'; }).join('');
@@ -2005,6 +2005,7 @@ function drawPanel(){
   [].forEach.call(panel.querySelectorAll('.tqo'), function(b){ b.onclick = function(){ openQ(+b.getAttribute('data-i')); }; });
   if($('tqM')) $('tqM').onclick = function(){ menuOpen = true; drawPanel(); };
   if($('tqC')) $('tqC').onclick = closeQ;
+  if($('tqN')) $('tqN').onclick = function(){ openQ(+this.getAttribute('data-i')); };
   if($('tqS')) $('tqS').onclick = openMulhem;
 }
 var menuOpen = false, menuFor = '';
