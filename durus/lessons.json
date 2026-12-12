@@ -366,5 +366,16 @@
   "term": "1",
   "url": "https://hyperbolas-4-3.vercel.app/",
   "worksheets": []
+ },
+ {
+  "id": "g3-4-4",
+  "num": "4-4",
+  "type": "link",
+  "title": "تحديد أنواع القطوع المخروطية",
+  "grade": "الثالث الثانوي",
+  "chapter": "الفصل 4: القطوع المخروطية",
+  "term": "1",
+  "url": "https://conics-4-4.vercel.app/",
+  "worksheets": []
  }
 ]
