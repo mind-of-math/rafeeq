@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>تجربة الجهاز التنفسي — واقع معزز</title>
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fdf9e1;--orange:#f2b968;--teal:#76b0c0;--red:#c0464c;--ink:#2e3150;--pink:#e98a95;--mint:#a9dcd0;--sky:#d6f0f7}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--cream);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:0}
+#stage{position:fixed;inset:0;z-index:1;touch-action:none}
+#stage canvas{display:block}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2}
+.lb{position:absolute;transform:translate(-50%,-50%);background:#fff;border:2px dashed var(--ink);border-radius:12px;padding:2px 10px;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.lb small{display:block;font-weight:400;font-size:12px;color:#666;margin-top:-2px}
+.lb.hide{display:none}
+
+/* start screen */
+#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:var(--cream);overflow:auto}
+.blob{position:absolute;border-radius:50% 40% 55% 45%;z-index:-1}
+.bubble{position:relative;max-width:560px;width:100%;background:var(--orange);border-radius:48px;padding:36px 26px 28px;text-align:center;outline:3px dashed var(--ink);outline-offset:-16px}
+.bubble h1{margin:0;font-size:clamp(30px,7vw,46px);line-height:1.1;color:var(--red);font-weight:800}
+.bubble .ar{display:inline-block;margin-top:10px;background:var(--ink);color:#fff;border-radius:99px;padding:2px 16px;font-weight:700;font-size:15px}
+.bubble p{margin:14px 0 4px;color:#fff;font-weight:700}
+.bubble .by{color:#3a6f80;font-weight:700;font-size:15px;margin-top:6px}
+.btns{display:grid;gap:10px;margin-top:20px}
+.big{min-height:52px;border-radius:16px;font-weight:800;font-size:18px;padding:10px 16px}
+.b1{background:var(--red);color:#fff}.b2{background:#fff;color:var(--ink)}.b3{background:var(--teal);color:#fff}
+.note{font-size:13px;color:#5b4a2a;margin-top:12px}
+
+/* HUD */
+#hud{position:fixed;inset:0;z-index:5;pointer-events:none;display:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#hud>*{pointer-events:auto}
+.top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);inset-inline:10px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.chip{background:rgba(255,255,255,.92);border-radius:14px;padding:6px 12px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.92);font-weight:800;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+#meter{position:absolute;top:calc(env(safe-area-inset-top) + 64px);inset-inline-start:10px;width:min(230px,60vw);background:rgba(255,255,255,.94);border-radius:18px;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.12);font-size:14px}
+#phase{font-size:20px;font-weight:800}
+.row{display:flex;justify-content:space-between;gap:6px;margin-top:6px}
+.bar{height:10px;border-radius:9px;background:#eee;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;width:50%;background:var(--pink);transition:width .1s}
+#gauge{display:block;margin:6px auto 0}
+#hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 150px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:6px 14px;font-weight:700;font-size:14px;white-space:nowrap;display:none}
+.bottom{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);inset-inline:10px;display:grid;gap:8px}
+.ctrl{background:rgba(255,255,255,.95);border-radius:20px;padding:10px 12px;box-shadow:0 2px 12px rgba(0,0,0,.15);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+#pull{background:var(--red);color:#fff;border-radius:16px;min-height:56px;padding:6px 14px;font-weight:800;font-size:16px;user-select:none;-webkit-user-select:none;touch-action:none}
+#pull.on{background:#8f2a30}
+#slider{width:100%;accent-color:var(--red);height:32px}
+.sl{font-size:12px;display:flex;justify-content:space-between;color:#555}
+#auto{background:var(--mint);color:var(--ink);border-radius:14px;min-height:56px;padding:6px 10px;font-weight:700;font-size:14px}
+#auto.on{background:var(--teal);color:#fff}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;background:rgba(255,255,255,.92);border-radius:12px;min-height:40px;padding:4px 12px;font-weight:700;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+
+/* info sheet */
+#sheet{position:fixed;inset:0;z-index:30;display:none;place-items:end center;background:rgba(46,49,80,.35)}
+#sheet.open{display:grid}
+.card{width:min(620px,100%);max-height:78vh;overflow:auto;background:var(--orange);border-radius:28px 28px 0 0;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px)}
+.card h2{margin:0 auto 10px;width:max-content;max-width:100%;background:var(--teal);color:var(--red);border:2px dashed var(--ink);border-radius:16px;padding:4px 22px;font-size:24px}
+.inner{background:var(--sky);border-radius:22px;padding:16px;border:2px dashed var(--ink)}
+.inner p{margin:6px 0;font-weight:700;font-size:17px}
+.inner .k{color:#7b1e4f}
+.tools{display:grid;gap:8px}
+.tools div{display:flex;justify-content:space-between;gap:10px;background:#fff;border-radius:14px;padding:8px 12px;font-weight:700}
+.tools span{color:var(--red)}
+.close{display:block;margin:12px auto 0;background:var(--ink);color:#fff;border-radius:14px;min-height:46px;padding:6px 26px;font-weight:700}
+table.q{width:100%;border-collapse:separate;border-spacing:0 8px}
+table.q td{background:#fff;padding:8px 10px;font-weight:700;vertical-align:top}
+table.q td:first-child{border-radius:0 12px 12px 0;width:2em;text-align:center;color:var(--red)}
+table.q td:last-child{border-radius:12px 0 0 12px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.opts button{background:var(--cream);border-radius:10px;min-height:40px;padding:4px 12px;font-weight:700;border:2px solid transparent}
+.opts button.ok{background:#bfe8c9;border-color:#2f8a4a}.opts button.no{background:#f6c3c6;border-color:var(--red)}
+#score{text-align:center;font-weight:800;margin-top:6px}
+.fix{font-size:14px;background:#fff6d8;border-radius:12px;padding:8px 10px;margin-top:10px;font-weight:400}
+</style>
+</head>
+<body>
+
+<video id="video" playsinline muted autoplay></video>
+<div id="stage"></div>
+<div id="labels"></div>
+
+<section id="start">
+  <div class="blob" style="width:180px;height:150px;background:var(--teal);top:-40px;inset-inline-start:-40px"></div>
+  <div class="blob" style="width:160px;height:160px;background:var(--orange);bottom:-50px;inset-inline-end:-40px"></div>
+  <div class="bubble">
+    <h1>تجربة الجهاز التنفسي</h1>
+    <span class="ar">واقع معزز</span>
+    <p>نموذج الزجاجة والبالونات: اسحبي الحجاب الحاجز وشاهدي الرئتين تتنفسان أمامك</p>
+    <div class="by">إعداد: عائشة سامي باجابر — رابع / 1</div>
+    <div class="btns">
+      <button class="big b1" id="goXR" hidden>ضعي النموذج على الطاولة (AR)</button>
+      <button class="big b3" id="goCam">افتحي الكاميرا وشاهدي النموذج</button>
+      <button class="big b2" id="goNo">بدون كاميرا</button>
+    </div>
+    <div class="note" id="note">يحتاج وضع الكاميرا إلى السماح للمتصفح باستخدامها.</div>
+  </div>
+</section>
+
+<section id="hud">
+  <div class="top">
+    <div class="chip">تجربة الجهاز التنفسي</div>
+    <div style="display:flex;gap:6px">
+      <button class="ic" id="sndBtn" title="الصوت">🔊</button>
+      <button class="ic" id="lblBtn" title="إظهار/إخفاء الأسماء">أ</button>
+      <button class="ic" id="exit" title="رجوع">✕</button>
+    </div>
+  </div>
+  <div id="meter">
+    <div id="phase">ثبات</div>
+    <svg id="gauge" width="150" height="84" viewBox="0 0 150 84">
+      <path d="M15 75 A60 60 0 0 1 135 75" fill="none" stroke="#eee" stroke-width="14"/>
+      <path d="M15 75 A60 60 0 0 1 55 19" fill="none" stroke="#7cc6d6" stroke-width="14"/>
+      <path d="M95 19 A60 60 0 0 1 135 75" fill="none" stroke="#e98a95" stroke-width="14"/>
+      <line id="needle" x1="75" y1="75" x2="75" y2="25" stroke="#2e3150" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="75" cy="75" r="6" fill="#2e3150"/>
+      <text x="12" y="84" font-size="10" fill="#555">أقل</text>
+      <text x="124" y="84" font-size="10" fill="#555">أكبر</text>
+    </svg>
+    <div id="press" style="text-align:center;font-weight:700">الضغط داخل الزجاجة = الضغط الخارجي</div>
+    <div class="row"><span>حجم الرئتين</span><span id="volT">0%</span></div>
+    <div class="bar"><i id="vol"></i></div>
+  </div>
+  <div id="hint">حرّكي الهاتف ببطء ثم المسي الشاشة لوضع النموذج</div>
+  <div class="bottom">
+    <div class="tabs" id="tabs"></div>
+    <div class="ctrl">
+      <button id="pull">اضغطي مع الاستمرار<br>شهيق</button>
+      <div>
+        <input id="slider" type="range" min="0" max="100" value="0" aria-label="سحب الحجاب الحاجز">
+        <div class="sl"><span>للأعلى (زفير)</span><span>للأسفل (شهيق)</span></div>
+      </div>
+      <button id="auto">تنفس<br>تلقائي</button>
+    </div>
+  </div>
+</section>
+
+<section id="sheet"><div class="card" id="card"></div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const INFO={
+ goal:{t:'الهدف من التجربة',h:`<p>توضيح كيفية عمل الرئتين ودور عضلة الحجاب الحاجز في عمليتي الشهيق والزفير باستخدام أدوات بسيطة.</p>`},
+ tools:{t:'الأدوات المستخدمة',h:`<div class="tools">
+   <div>زجاجة بلاستيكية مقطوعة من الأسفل<span>القفص الصدري</span></div>
+   <div>بالونتان صغيرتان<span>الرئتان</span></div>
+   <div>بالون كبير أو قطعة مطاطية مرنة<span>الحجاب الحاجز</span></div>
+   <div>أنبوب بلاستيكي أو مصاص<span>القصبة الهوائية</span></div></div>`},
+ obs:{t:'الملاحظة والتجربة',h:`<p><span class="k">مرحلة الشهيق (الشد للأسفل):</span> نسحب البالون السفلي إلى الأسفل، كما ينقبض الحجاب الحاجز فيتسطح وينزل.</p>
+   <p><span class="k">مرحلة الزفير (الدفع للأعلى):</span> نترك البالون السفلي يعود لوضعه الطبيعي أو ندفعه للداخل، كما ينبسط الحجاب الحاجز فيرتفع على شكل قبة.</p>
+   <div class="fix">ملاحظة علمية: في الشهيق <b>ينقبض</b> الحجاب الحاجز وينزل، وفي الزفير <b>ينبسط</b> ويرتفع.</div>`},
+ res:{t:'النتائج',h:`<p style="color:#2f7a5c">عند سحب البالون السفلي للأسفل (الشهيق): يقل الضغط داخل الزجاجة، فيدخل الهواء عبر الأنبوب وتنتفخ البالونتان.</p>
+   <p style="color:#b23a48">عند دفع البالون السفلي للداخل (الزفير): يزداد الضغط داخل الزجاجة، فيُدفع الهواء للخروج وتنكمش البالونتان.</p>`},
+ con:{t:'الاستنتاج',h:`<p>تثبت هذه التجربة أن عملية التنفس تعتمد بشكل أساسي على تغيرات الضغط والحجم داخل التجويف الصدري، والتي تتحكم فيها عضلة الحجاب الحاجز بشكل رئيسي وليست الرئتان وحدهما.</p>`},
+ quiz:{t:'اختبري نفسك',h:''}
+};
+const Q=[
+ ['ماذا يمثل البالون الكبير المشدود أسفل الزجاجة؟',['القفص الصدري','الحجاب الحاجز','القصبة الهوائية'],1],
+ ['عند سحب الحجاب الحاجز للأسفل، الضغط داخل الزجاجة…',['يقل','يزداد','لا يتغير'],0],
+ ['ماذا يحدث للبالونتين أثناء الزفير؟',['تنتفخان','تنكمشان','تبقيان كما هما'],1],
+ ['الأنبوب (المصاص) في النموذج يمثل…',['الرئتين','القصبة الهوائية','الأضلاع'],1],
+ ['في الشهيق، عضلة الحجاب الحاجز…',['تنقبض وتنزل','تنبسط وترتفع','لا تتحرك'],0]
+];
+$('#tabs').innerHTML=[['goal','الهدف'],['tools','الأدوات'],['obs','الملاحظة'],['res','النتائج'],['con','الاستنتاج'],['quiz','اختبري نفسك']].map(([k,v])=>`<button data-k="${k}">${v}</button>`).join('');
+let score=0,answered=0;
+function openSheet(k){
+  const it=INFO[k];let body=it.h;
+  if(k==='quiz'){score=0;answered=0;body=`<table class="q">${Q.map((q,i)=>`<tr><td>${i+1}</td><td>${q[0]}<div class="opts" data-i="${i}">${q[1].map((o,j)=>`<button data-j="${j}">${o}</button>`).join('')}</div></td></tr>`).join('')}</table><div id="score"></div>`}
+  $('#card').innerHTML=`<h2>${it.t}</h2><div class="inner">${body}</div><button class="close">إغلاق</button>`;
+  $('#sheet').classList.add('open');
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b)openSheet(b.dataset.k)};
+$('#sheet').onclick=e=>{
+  if(e.target.id==='sheet'||e.target.classList.contains('close')){$('#sheet').classList.remove('open');return}
+  const b=e.target.closest('.opts button');if(!b)return;
+  const box=b.parentElement;if(box.dataset.done)return;box.dataset.done=1;
+  const q=Q[+box.dataset.i],j=+b.dataset.j;answered++;
+  if(j===q[2]){b.classList.add('ok');score++}else{b.classList.add('no');box.children[q[2]].classList.add('ok')}
+  if(answered===Q.length)$('#score').textContent=`نتيجتك: ${score} من ${Q.length}`+(score===Q.length?' — ممتاز!':'');
+};
+
+/* ---------- 3D ---------- */
+const stage=$('#stage');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.xr.enabled=true;
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.01,50);
+camera.position.set(0,0.75,3.6);camera.lookAt(0,0.6,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0xb8a888,0.95));
+const dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(1.5,3,2);scene.add(dl);
+
+const root=new THREE.Group();scene.add(root);   // placed / rotated
+const model=new THREE.Group();root.add(model);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:0},o));
+// jar (chest cage): open cylinder + shoulder + neck
+const glass=M(0xcfeef7,{transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false,roughness:.1});
+const jarR=.55,jarBot=0,jarTop=1.0;
+const body=new THREE.Mesh(new THREE.CylinderGeometry(jarR,jarR,jarTop-jarBot,48,1,true),glass);body.position.y=(jarTop+jarBot)/2;model.add(body);
+const shoulder=new THREE.Mesh(new THREE.CylinderGeometry(.16,jarR,.32,48,1,true),glass);shoulder.position.y=jarTop+.16;model.add(shoulder);
+const neck=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.12,32,1,true),glass);neck.position.y=jarTop+.38;model.add(neck);
+// rings for edge visibility
+const ringM=new THREE.MeshBasicMaterial({color:0x76b0c0});
+[[jarR,jarBot],[jarR,jarTop],[.16,jarTop+.44]].forEach(([r,y])=>{const t=new THREE.Mesh(new THREE.TorusGeometry(r,.012,8,64),ringM);t.rotation.x=Math.PI/2;t.position.y=y;model.add(t)});
+// stopper
+const stopper=new THREE.Mesh(new THREE.CylinderGeometry(.17,.15,.14,32),M(0x5a5d78));stopper.position.y=jarTop+.47;model.add(stopper);
+// trachea tube
+const tubeM=M(0xf5f5f5,{transparent:true,opacity:.75});
+const trachea=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.0,16),tubeM);trachea.position.y=jarTop+.15;model.add(trachea);// from .65 to 1.65
+const split=new THREE.Vector3(0,.65,0);
+const lungPos=[new THREE.Vector3(-.2,.36,0),new THREE.Vector3(.2,.36,0)];
+const bronchi=lungPos.map(p=>{
+  const top=split.clone(),bot=p.clone().add(new THREE.Vector3(0,.12,0));
+  const len=top.distanceTo(bot);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,len,12),tubeM);
+  m.position.copy(top).add(bot).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),bot.clone().sub(top).normalize());
+  model.add(m);return bot;
+});
+// lungs (balloons)
+const lungM=M(0xe98a95,{roughness:.35,transparent:true,opacity:.95});
+const lungs=lungPos.map(p=>{const g=new THREE.Group();g.position.copy(p);
+  const s=new THREE.Mesh(new THREE.SphereGeometry(.13,32,24),lungM);s.scale.set(.8,1.1,.8);g.add(s);
+  const n=new THREE.Mesh(new THREE.CylinderGeometry(.03,.045,.06,12),lungM);n.position.y=.15;g.add(n);
+  model.add(g);return s});
+// diaphragm: deformable disc
+const segR=24,segA=48;
+const dGeo=new THREE.CircleGeometry(jarR,segA,0,Math.PI*2);
+// rebuild with radial segments for smooth deformation
+const dg=new THREE.BufferGeometry();
+{const pos=[],idx=[];pos.push(0,0,0);
+ for(let r=1;r<=segR;r++)for(let a=0;a<segA;a++){const rr=jarR*r/segR,th=a/segA*Math.PI*2;pos.push(Math.cos(th)*rr,0,Math.sin(th)*rr)}
+ for(let a=0;a<segA;a++){idx.push(0,1+((a+1)%segA),1+a)}
+ for(let r=1;r<segR;r++)for(let a=0;a<segA;a++){const i0=1+(r-1)*segA,i1=1+r*segA,b=(a+1)%segA;idx.push(i0+a,i0+b,i1+a,i0+b,i1+b,i1+a)}
+ dg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));dg.setIndex(idx);dg.computeVertexNormals()}
+const diaph=new THREE.Mesh(dg,M(0xf2b968,{side:THREE.DoubleSide,roughness:.6}));diaph.position.y=jarBot;model.add(diaph);
+const base=dg.attributes.position.array.slice();
+const knot=new THREE.Group();
+knot.add(new THREE.Mesh(new THREE.SphereGeometry(.045,16,12),M(0xd99a45)));
+const tail=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.12,12),M(0xd99a45));tail.position.y=-.08;knot.add(tail);
+model.add(knot);
+// air particles
+const airM=new THREE.MeshBasicMaterial({color:0x4aa3c9});
+const parts=[];for(let i=0;i<40;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),airM);m.visible=false;model.add(m);parts.push({m,s:0,side:i%2,live:false})}
+const P0=new THREE.Vector3(0,1.85,0);
+function pathAt(s,side){ // s: 0 outside above tube -> 1 inside lung
+  if(s<.6)return P0.clone().lerp(split,s/.6);
+  const b=bronchi[side],l=lungPos[side];
+  if(s<.85)return split.clone().lerp(b,(s-.6)/.25);
+  return b.clone().lerp(l,(s-.85)/.15);
+}
+// pull arrow (shows hand)
+const arrow=new THREE.Mesh(new THREE.ConeGeometry(.06,.14,16),M(0xc0464c));model.add(arrow);
+
+/* labels */
+const LB=[
+ ['القفص الصدري','الزجاجة',()=>new THREE.Vector3(jarR+.05,.8,0)],
+ ['الرئتان','البالونتان',()=>new THREE.Vector3(-.36,.36,0)],
+ ['القصبة الهوائية','الأنبوب',()=>new THREE.Vector3(0,1.75,0)],
+ ['الحجاب الحاجز','البالون الكبير',()=>new THREE.Vector3(-jarR,jarBot-depth*.6,0)]
+];
+$('#labels').innerHTML=LB.map(l=>`<div class="lb">${l[0]}<small>${l[1]}</small></div>`).join('');
+const lbEls=[...document.querySelectorAll('.lb')];let showLb=true;
+$('#lblBtn').onclick=()=>{showLb=!showLb};
+
+/* breathing state */
+let t=0,target=0,auto=false,holding=false,depth=0,flow=0,autoT=0;
+const slider=$('#slider'),pull=$('#pull');
+slider.oninput=()=>{auto=false;$('#auto').classList.remove('on');target=slider.value/100};
+const down=e=>{e.preventDefault();holding=true;auto=false;$('#auto').classList.remove('on');pull.classList.add('on');pull.innerHTML='اتركي للزفير'};
+const up=()=>{if(!holding)return;holding=false;pull.classList.remove('on');pull.innerHTML='اضغطي مع الاستمرار<br>شهيق'};
+pull.addEventListener('pointerdown',down);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('#auto').onclick=()=>{auto=!auto;$('#auto').classList.toggle('on',auto);autoT=0};
+
+function updateModel(dt){
+  if(auto){autoT+=dt;target=(1-Math.cos(autoT*Math.PI*2/4))/2}
+  else if(holding)target=Math.min(1,target+dt*1.2);
+  else if(document.activeElement!==slider&&!sliderDrag)target=Math.max(0,target-dt*1.0);
+  const prev=t;t+=(target-t)*Math.min(1,dt*6);flow=(t-prev)/Math.max(dt,1e-3);
+  if(!sliderDrag)slider.value=Math.round(t*100);
+  // diaphragm: rest = dome up (into jar), pulled = bulge down
+  const dome=.16, pullD=.38;
+  depth=-dome*(1-t)+pullD*t; // positive = downward
+  const a=dg.attributes.position.array;
+  for(let i=0;i<a.length;i+=3){const x=base[i],z=base[i+2],r2=(x*x+z*z)/(jarR*jarR);a[i+1]=-depth*(1-r2)}
+  dg.attributes.position.needsUpdate=true;dg.computeVertexNormals();
+  knot.position.set(0,jarBot-depth,0);
+  arrow.position.set(0,jarBot-depth-.28,0);arrow.rotation.z=flow<-.05?0:Math.PI;arrow.visible=Math.abs(flow)>.05||holding;
+  const k=.55+.75*t;lungs.forEach(s=>s.scale.set(.8*k,1.1*(.7+.45*t),.8*k));
+  // particles
+  if(Math.abs(flow)>.08){const dir=Math.sign(flow);
+    for(const p of parts)if(!p.live&&Math.random()<Math.abs(flow)*dt*12){p.live=true;p.s=dir>0?0:1;p.dir=dir;break}}
+  for(const p of parts){if(!p.live){p.m.visible=false;continue}
+    p.s+=p.dir*dt*.9;if(p.s<0||p.s>1){p.live=false;p.m.visible=false;continue}
+    p.m.visible=true;p.m.position.copy(pathAt(p.s,p.side))}
+  // HUD
+  const ph=flow>.05?'شهيق':flow<-.05?'زفير':'ثبات';
+  $('#phase').textContent=ph;$('#phase').style.color=ph==='شهيق'?'#2f7a5c':ph==='زفير'?'#b23a48':'#2e3150';
+  const ang=Math.max(-1,Math.min(1,flow*1.4))*70;
+  $('#needle').setAttribute('transform',`rotate(${-ang} 75 75)`);
+  $('#press').textContent=flow>.05?'الضغط داخل الزجاجة أقل ← يدخل الهواء':flow<-.05?'الضغط داخل الزجاجة أكبر ← يخرج الهواء':'الضغط داخل الزجاجة = الضغط الخارجي';
+  const v=Math.round(t*100);$('#vol').style.width=v+'%';$('#volT').textContent=v+'%';
+}
+let sliderDrag=false;
+slider.addEventListener('pointerdown',()=>sliderDrag=true);addEventListener('pointerup',()=>sliderDrag=false);
+
+/* sound: breath = filtered noise following airflow */
+let ac=null,bGain=null,bFilt=null,bFilt2=null,muted=false,lastPhase='ثبات';
+function initAudio(){
+  if(ac){ac.resume&&ac.resume();return}
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    const len=ac.sampleRate*2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+    let b0=0,b1=0,b2=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.18}
+    const src=ac.createBufferSource();src.buffer=buf;src.loop=true;
+    bFilt=ac.createBiquadFilter();bFilt.type='bandpass';bFilt.Q.value=.9;bFilt.frequency.value=900;
+    bFilt2=ac.createBiquadFilter();bFilt2.type='lowpass';bFilt2.frequency.value=2500;
+    bGain=ac.createGain();bGain.gain.value=0;
+    src.connect(bFilt).connect(bFilt2).connect(bGain).connect(ac.destination);src.start();
+  }catch(e){ac=null}
+}
+function pop(freq){ // soft balloon "stretch" cue at phase start
+  if(!ac||muted)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
+  o.type='sine';o.frequency.setValueAtTime(freq,n);o.frequency.exponentialRampToValueAtTime(freq*.6,n+.18);
+  g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.12,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+.2);
+  o.connect(g).connect(ac.destination);o.start(n);o.stop(n+.22);
+}
+function updateSound(){
+  if(!ac||!bGain)return;const n=ac.currentTime,f=Math.min(1,Math.abs(flow)*1.3);
+  const vol=muted||!mode?0:f*.55;
+  bGain.gain.setTargetAtTime(vol,n,.06);
+  // inhale: brighter, rising; exhale: softer, lower
+  const fr=flow>0?900+t*900:700-t*250;
+  bFilt.frequency.setTargetAtTime(fr,n,.08);
+  bFilt2.frequency.setTargetAtTime(flow>0?3200:1600,n,.1);
+  const ph=flow>.05?'شهيق':flow<-.05?'زفير':'ثبات';
+  if(ph!==lastPhase&&ph!=='ثبات')pop(ph==='شهيق'?520:340);
+  lastPhase=ph;
+}
+$('#sndBtn').onclick=()=>{initAudio();muted=!muted;$('#sndBtn').textContent=muted?'🔇':'🔊'};
+['#goXR','#goCam','#goNo','#pull','#auto','#slider'].forEach(s=>$(s).addEventListener('pointerdown',initAudio));
+
+/* screen-mode interaction: rotate + zoom */
+let rotY=-.35,rotX=.08,zoom=1,drag=null,pinch=null;
+const pts=new Map();
+stage.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)drag=[e.clientX,e.clientY];});
+stage.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=Math.max(.5,Math.min(2.5,zoom*d/pinch));pinch=d;return}
+  if(drag){rotY+=(e.clientX-drag[0])*.008;rotX=Math.max(-.6,Math.min(.8,rotX+(e.clientY-drag[1])*.005));drag=[e.clientX,e.clientY]}});
+const endP=e=>{pts.delete(e.pointerId);pinch=null;if(!pts.size)drag=null};
+stage.addEventListener('pointerup',endP);stage.addEventListener('pointercancel',endP);
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(2.5,zoom*(e.deltaY>0?.92:1.08)))},{passive:false});
+
+/* XR */
+let mode=null,hitSrc=null,reticle=null,placed=false;
+reticle=new THREE.Mesh(new THREE.RingGeometry(.06,.08,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xc0464c}));
+reticle.matrixAutoUpdate=false;reticle.visible=false;scene.add(reticle);
+if(navigator.xr&&navigator.xr.isSessionSupported){navigator.xr.isSessionSupported('immersive-ar').then(ok=>{if(ok)$('#goXR').hidden=false}).catch(()=>{})}
+
+async function startXR(){
+  try{
+    const s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test'],optionalFeatures:['dom-overlay'],domOverlay:{root:document.body}});
+    mode='xr';enterHud();renderer.xr.setReferenceSpaceType('local');await renderer.xr.setSession(s);
+    root.visible=false;placed=false;$('#hint').style.display='block';
+    const vs=await s.requestReferenceSpace('viewer');hitSrc=await s.requestHitTestSource({space:vs});
+    s.addEventListener('select',()=>{if(reticle.visible){root.position.setFromMatrixPosition(reticle.matrix);root.scale.setScalar(.22);root.rotation.set(0,0,0);root.visible=true;placed=true;$('#hint').style.display='none'}});
+    s.addEventListener('end',()=>{hitSrc=null;reticle.visible=false;exitAll()});
+  }catch(err){$('#note').textContent='تعذر تشغيل الواقع المعزز على هذا الجهاز، جربي زر الكاميرا.'}
+}
+let stream=null;
+async function startCam(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const v=$('#video');v.srcObject=stream;v.style.display='block';await v.play().catch(()=>{});
+    mode='cam';enterHud();
+  }catch(err){$('#note').textContent='لم يُسمح بالكاميرا، فتحنا التجربة بدون كاميرا.';startNo()}
+}
+function startNo(){mode='none';document.body.style.background='linear-gradient(#d6f0f7,#fdf9e1)';enterHud()}
+function enterHud(){$('#start').style.display='none';$('#hud').style.display='block';root.visible=true;root.position.set(0,0,0);root.scale.setScalar(1)}
+function exitAll(){
+  const s=renderer.xr.getSession();if(s){s.end();return}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  $('#video').style.display='none';document.body.style.background='';
+  mode=null;$('#hud').style.display='none';$('#start').style.display='grid';$('#hint').style.display='none';
+}
+$('#goXR').onclick=startXR;$('#goCam').onclick=startCam;$('#goNo').onclick=startNo;$('#exit').onclick=exitAll;
+
+addEventListener('resize',()=>{if(renderer.xr.isPresenting)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+const v3=new THREE.Vector3();let last=performance.now();
+renderer.setAnimationLoop((time,frame)=>{
+  const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+  updateModel(dt);updateSound();
+  if(frame&&hitSrc){const ref=renderer.xr.getReferenceSpace(),hits=frame.getHitTestResults(hitSrc);
+    if(hits.length){const pose=hits[0].getPose(ref);reticle.visible=!placed;reticle.matrix.fromArray(pose.transform.matrix)}else reticle.visible=false}
+  if(mode!=='xr'){root.rotation.set(rotX,rotY,0);root.scale.setScalar(zoom);root.position.set(0,-.1,0)}
+  renderer.render(scene,camera);
+  // labels
+  const cam=renderer.xr.isPresenting?renderer.xr.getCamera(camera):camera;
+  const W=innerWidth,H=innerHeight;
+  LB.forEach((l,i)=>{const el=lbEls[i];
+    if(!mode||!showLb||!root.visible){el.classList.add('hide');return}
+    v3.copy(l[2]());model.localToWorld(v3);v3.project(cam);
+    if(v3.z>1){el.classList.add('hide');return}
+    el.classList.remove('hide');el.style.left=((v3.x+1)/2*W)+'px';el.style.top=((1-v3.y)/2*H)+'px'});
+});
+}
+</script>
+</body>
+</html>
