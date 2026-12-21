@@ -421,5 +421,49 @@
   "term": "1",
   "url": "https://claude.ai/artifact/WwSReDVkH1QRKbjTYKCtmE",
   "worksheets": []
+ },
+ {
+  "id": "g3-4-2-slides",
+  "num": "4-2",
+  "type": "link",
+  "title": "القطوع الناقصة والدوائر (عرض الشرائح)",
+  "grade": "الثالث الثانوي",
+  "chapter": "الفصل 4: القطوع المخروطية",
+  "term": "1",
+  "url": "https://claude.ai/artifact/9wPthvwobrdfoYCwJ2hA2e",
+  "worksheets": []
+ },
+ {
+  "id": "g3-4-3-slides",
+  "num": "4-3",
+  "type": "link",
+  "title": "القطوع الزائدة (عرض الشرائح)",
+  "grade": "الثالث الثانوي",
+  "chapter": "الفصل 4: القطوع المخروطية",
+  "term": "1",
+  "url": "https://claude.ai/artifact/TUenSLE7Jn8Dm6ZDmTc1wo",
+  "worksheets": []
+ },
+ {
+  "id": "g3-4-4-slides",
+  "num": "4-4",
+  "type": "link",
+  "title": "تحديد أنواع القطوع المخروطية (عرض الشرائح)",
+  "grade": "الثالث الثانوي",
+  "chapter": "الفصل 4: القطوع المخروطية",
+  "term": "1",
+  "url": "https://claude.ai/artifact/BHXPUARnFvaEx4Q6BpH4rJ",
+  "worksheets": []
+ },
+ {
+  "id": "g3-ch4-review",
+  "num": "مراجعة",
+  "type": "link",
+  "title": "مراجعة القطوع المخروطية",
+  "grade": "الثالث الثانوي",
+  "chapter": "الفصل 4: القطوع المخروطية",
+  "term": "1",
+  "url": "https://claude.ai/artifact/Ep163RMmwPHdTFw6McM2Dx",
+  "worksheets": []
  }
 ]
